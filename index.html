@@ -14,9 +14,10 @@
     <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body { font-family: -apple-system, sans-serif; background-color: #f4f6f8; color: #333; height: 100vh; width: 100vw; overflow: hidden; }
+        html, body { min-height: 100%; }
+        body { font-family: -apple-system, sans-serif; background-color: #f4f6f8; color: #333; height: 100vh; height: 100dvh; width: 100%; overflow: hidden; }
         
-        .page { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100% - 60px); display: none; flex-direction: column; align-items: center; justify-content: center; background: #f4f6f8; z-index: 10; }
+        .page { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100% - 60px); height: calc(100dvh - 60px); display: none; flex-direction: column; align-items: center; justify-content: center; background: #f4f6f8; z-index: 10; }
         .page.active { display: flex; }
 
         .header { position: absolute; top: 0; left: 0; width: 100%; height: 60px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 100; }
@@ -100,11 +101,47 @@
         .memory-container { display: flex; flex-direction: column; align-items: center; gap: 12px; }
         .memory-word { font-size: 22px; color: #ff9500; font-weight: bold; letter-spacing: 1px; }
 
+        button { touch-action: manipulation; }
+        .tianzige svg { display: block; max-width: 100%; height: auto; }
+        #page-home { padding-bottom: max(15px, env(safe-area-inset-bottom)); }
+        #page-write, #page-memory, #page-quiz { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+
         @media (max-width: 768px) {
-            #page-home { gap: 6px; }
-            .char-item { font-size: 26px; }
-            .grid-container { flex-direction: column; gap: 10px; }
-            .tianzige { transform: scale(0.85); transform-origin: top center; margin-bottom: -45px; }
+            .header { padding: 0 10px; gap: 6px; }
+            .title { font-size: clamp(15px, 2.8vw, 20px); }
+            .back-btn { padding: 8px 10px; font-size: 14px; }
+            .study-count-badge { padding: 5px 8px; font-size: 13px; }
+            .read-mode-btn { padding: 7px 9px; font-size: 13px; }
+            #page-home { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; padding: 10px; }
+            .char-item { min-width: 0; font-size: clamp(20px, 4vw, 28px); border-radius: 9px; }
+            .big-char { font-size: clamp(76px, 18vw, 100px); }
+            .word-hint { font-size: clamp(18px, 4vw, 24px); margin-bottom: 18px; }
+            .menu-btn { padding: 14px; margin: 6px 0; font-size: 18px; }
+            #page-write, #page-memory { padding: 10px 8px 18px; justify-content: flex-start; }
+            .grid-container { flex-direction: column; align-items: center; gap: 8px; margin-top: 0; }
+            .tianzige { width: min(300px, calc(100vw - 36px)); height: auto; aspect-ratio: 1; min-width: 0; transform: none; margin: 0 auto; }
+            .grid-label { margin-top: 5px; font-size: 13px; }
+            .action-bar { gap: 8px; margin: 12px 0 18px; flex-wrap: wrap; justify-content: center; }
+            .small-btn { padding: 11px 14px; font-size: 16px; }
+            .memory-container { width: 100%; gap: 8px; }
+            .memory-word { font-size: 19px; }
+            .quiz-options { width: min(92vw, 400px); gap: 12px; }
+            .quiz-btn { font-size: clamp(34px, 10vw, 46px); }
+            .quiz-status { font-size: 19px; padding: 0 10px; }
+        }
+        @media (max-height: 700px) and (orientation: landscape) {
+            #page-write, #page-memory { padding-top: 6px; }
+            .grid-container { flex-direction: row; justify-content: center; gap: 14px; }
+            .tianzige { width: min(34vh, 260px); height: auto; aspect-ratio: 1; }
+            .action-bar { margin: 8px 0 10px; }
+            .small-btn { padding: 8px 12px; font-size: 15px; }
+            .grid-label { margin-top: 3px; }
+            .memory-container { gap: 5px; }
+            .memory-word { font-size: 17px; }
+        }
+        @media (max-width: 420px) {
+            #page-home { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+            .title { display: none; }
         }
     </style>
 </head>
@@ -189,8 +226,10 @@
         let writeMissCount = 0;
         let memoryMissCount = 0;
         let quizAnswered = false;
-        let visitedChars = JSON.parse(localStorage.getItem('visitedChars') || "[]");
+        // 只有三阶段全部完成后才写入今日完成记录；旧版 visitedChars 不再作为完成依据。
         let isReadMode = false;
+        let writeCompleted = false;
+        let memoryCompleted = false;
 
         let isDrawingRight = false;
         let writeQuizOptions = null;
@@ -240,27 +279,42 @@
 
         function getTodayStudyData() {
             const today = getTodayStr();
-            let data = JSON.parse(localStorage.getItem('todayStudyData') || 'null');
-            if (!data || data.date !== today) {
-                data = { date: today, chars: [] };
+            // 首次升级时清空旧版“进入菜单即计数”的数据，之后按新规则累计。
+            if (localStorage.getItem('studyCompletionLogicVersion') !== '2') {
+                localStorage.setItem('todayStudyData', JSON.stringify({ date: today, chars: [] }));
+                localStorage.setItem('studyCompletionLogicVersion', '2');
             }
+            let data;
+            try { data = JSON.parse(localStorage.getItem('todayStudyData') || 'null'); } catch (e) { data = null; }
+            if (!data || data.date !== today || !Array.isArray(data.chars)) {
+                data = { date: today, chars: [] };
+                localStorage.setItem('todayStudyData', JSON.stringify(data));
+            }
+            // 清理旧版本“点进去就计数”的历史记录，避免错误数据继续显示。
+            data.chars = [...new Set(data.chars)];
             return data;
         }
 
-        function updateStudyCountBadge(char) {
+        function updateStudyCountBadge() {
             const data = getTodayStudyData();
-            if (char && !data.chars.includes(char)) {
+            const badge = document.getElementById('studyCountBadge');
+            if (badge) badge.innerText = `今日第 ${data.chars.length} 个`;
+        }
+
+        function isCompletedToday(char) {
+            return getTodayStudyData().chars.includes(char);
+        }
+
+        function completeCurrentChar() {
+            const char = charList[currentIndex];
+            if (!char) return;
+            const data = getTodayStudyData();
+            if (!data.chars.includes(char)) {
                 data.chars.push(char);
                 localStorage.setItem('todayStudyData', JSON.stringify(data));
             }
-            const badge = document.getElementById('studyCountBadge');
-            if (!badge) return;
-            if (char) {
-                const num = data.chars.indexOf(char) + 1;
-                badge.innerText = `今日第 ${num} 个`;
-            } else {
-                badge.innerText = `今日第 ${data.chars.length} 个`;
-            }
+            updateStudyCountBadge();
+            initHome();
         }
 
         function initHome() {
@@ -268,7 +322,7 @@
             home.innerHTML = '';
             charList.forEach((char, index) => {
                 const div = document.createElement('div');
-                div.className = 'char-item' + (visitedChars.includes(char) ? ' visited' : '');
+                div.className = 'char-item' + (isCompletedToday(char) ? ' visited' : '');
                 div.innerText = char;
                 div.onclick = () => {
                     if (isReadMode) {
@@ -304,12 +358,12 @@
         }
 
         function openMenu(index, char) {
-            currentIndex = index;
-            if (!visitedChars.includes(char)) {
-                visitedChars.push(char);
-                localStorage.setItem('visitedChars', JSON.stringify(visitedChars));
+            if (currentIndex !== index) {
+                writeCompleted = false;
+                memoryCompleted = false;
             }
-            updateStudyCountBadge(char);
+            currentIndex = index;
+            updateStudyCountBadge();
 
             document.getElementById('menu-char').innerText = char;
             document.getElementById('menu-pinyin').innerText = getPinyinWithTone(char);
@@ -432,6 +486,18 @@
                 forceReleaseRightWriter();
             }
         });
+
+        function releaseRightDrawing(e) {
+            if (!isDrawingRight) return;
+            const gridRight = document.getElementById('grid-right');
+            isDrawingRight = false;
+            if (!gridRight) return;
+            if (!e || !e.target || !gridRight.contains(e.target)) forceReleaseRightWriter();
+        }
+        window.addEventListener('pointerup', releaseRightDrawing, { passive: true });
+        window.addEventListener('pointercancel', releaseRightDrawing, { passive: true });
+        window.addEventListener('touchend', releaseRightDrawing, { passive: true });
+        window.addEventListener('touchcancel', releaseRightDrawing, { passive: true });
 
         // 让左侧已经完成的笔画保持显示（固定为深色）
         function showCompletedLeftStrokes(count) {
@@ -600,6 +666,7 @@
                     } catch (e) {}
                 },
                 onComplete: function() {
+                    writeCompleted = true;
                     rightAllDone = true;
                     clearLeftTimer(false);
 
@@ -615,9 +682,10 @@
 
             writerRight.quiz(writeQuizOptions);
 
-            gridRight.addEventListener('mousedown', function() {
-                isDrawingRight = true;
-            });
+            const beginRightDrawing = function() { isDrawingRight = true; };
+            gridRight.addEventListener('mousedown', beginRightDrawing);
+            gridRight.addEventListener('pointerdown', beginRightDrawing, { passive: true });
+            gridRight.addEventListener('touchstart', beginRightDrawing, { passive: true });
 
             gridRight.addEventListener('mousemove', function(e) {
                 if (isDrawingRight && e.buttons === 0) {
@@ -632,6 +700,11 @@
         }
 
         function openMemoryPage() {
+            if (!writeCompleted) {
+                const status = document.getElementById('writeStatus');
+                if (status) { status.style.color = '#dc3545'; status.innerText = '请先完成书写笔画，再进入下一步。'; }
+                return;
+            }
             cleanupWriters();
             switchPage('page-memory', '记忆书写');
 
@@ -671,6 +744,7 @@
                     memoryStatus.innerText = '笔顺正确，继续！';
                 },
                 onComplete: function() {
+                    memoryCompleted = true;
                     memoryStatus.style.color = '#28a745';
                     memoryStatus.innerText = '记忆书写正确！请点击下一步';
                     document.getElementById('memoryNextBtn').classList.add('pulse-highlight');
@@ -694,6 +768,11 @@
         }
 
         function openQuizPage() {
+            if (!memoryCompleted) {
+                const status = document.getElementById('memoryStatus');
+                if (status) { status.style.color = '#dc3545'; status.innerText = '请先完成记忆书写，再进入下一步。'; }
+                return;
+            }
             cleanupWriters();
             switchPage('page-quiz', '听音辨字');
             playWordVoice();
@@ -736,6 +815,7 @@
                 statusTxt.style.color = '#28a745';
                 statusTxt.innerText = `正确！拼音是 ${getPinyinWithTone(correct)}`;
                 document.getElementById('quiz-next-actions').style.display = 'flex';
+                completeCurrentChar();
             } else {
                 btnElement.classList.add('wrong');
                 statusTxt.style.color = '#dc3545';
