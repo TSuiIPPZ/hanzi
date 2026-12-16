@@ -4,11 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     
-    <!-- ====== 新增：iPad 桌面 App 专属配置 ====== -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="汉字小精灵">
-    <!-- 用代码画的可爱小精灵图标 -->
     <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%23FFD166'/><text x='50%25' y='58%25' font-family='sans-serif' font-size='260' font-weight='bold' fill='%23FFFFFF' text-anchor='middle' dominant-baseline='middle'>字</text><circle cx='210' cy='350' r='16' fill='%23333333'/><circle cx='300' cy='350' r='16' fill='%23333333'/><circle cx='170' cy='380' r='22' fill='%23FF8A8A' opacity='0.6'/><circle cx='340' cy='380' r='22' fill='%23FF8A8A' opacity='0.6'/></svg>">
     
     <title>汉字小精灵</title>
@@ -22,9 +20,21 @@
         .page.active { display: flex; }
 
         .header { position: absolute; top: 0; left: 0; width: 100%; height: 60px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 100; }
+        .header-left { display: flex; align-items: center; gap: 8px; }
         .back-btn { padding: 8px 15px; font-size: 16px; background: #eef2f5; border: none; border-radius: 8px; color: #007aff; font-weight: bold; display: none; }
         .title { font-size: 20px; font-weight: bold; }
         
+        .study-count-badge {
+            padding: 6px 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            background: #fff3cd;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            white-space: nowrap;
+        }
+
         .read-mode-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #007aff; background: #fff; color: #007aff; cursor: pointer; transition: 0.2s; }
         .read-mode-btn.active { background: #007aff; color: #fff; box-shadow: 0 0 10px rgba(0,122,255,0.4); }
 
@@ -42,22 +52,43 @@
         .menu-btn:active { transform: scale(0.96); }
         .menu-btn.audio { background: #34c759; color: #fff; }
         .menu-btn.write { background: #007aff; color: #fff; }
+        .menu-btn.memory { background: #ff9500; color: #fff; }
 
-        #page-write { justify-content: flex-start; padding-top: 20px; overflow-y: auto; }
+        #page-write, #page-memory { justify-content: flex-start; padding-top: 20px; overflow-y: auto; }
         .grid-container { display: flex; gap: 20px; margin-top: 10px; }
-        .tianzige { width: 300px; height: 300px; min-width: 300px; background: #fff; border: 2px dashed #ccc; border-radius: 12px; position: relative; flex-shrink: 0; overflow: hidden; }
+        .tianzige {
+            width: 300px;
+            height: 300px;
+            min-width: 300px;
+            background: #fff;
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            position: relative;
+            flex-shrink: 0;
+            overflow: hidden;
+            touch-action: none;
+        }
         .tianzige::before, .tianzige::after { content: ''; position: absolute; background: #f0f0f0; pointer-events: none; }
         .tianzige::before { width: 2px; height: 100%; left: 50%; top: 0; }
         .tianzige::after { height: 2px; width: 100%; left: 0; top: 50%; }
         .grid-label { text-align: center; font-size: 14px; color: #888; margin-top: 10px; }
         
-        .action-bar { display: flex; gap: 15px; margin-top: 30px; }
+        .action-bar { display: flex; gap: 15px; margin-top: 20px; margin-bottom: 25px; }
         .small-btn { padding: 12px 20px; font-size: 18px; font-weight: bold; border-radius: 12px; border: none; background: #fff; color: #333; box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; }
         .small-btn.primary { background: #007aff; color: #fff; }
 
+        .pulse-highlight {
+            animation: pulseBtn 1.2s infinite;
+        }
+        @keyframes pulseBtn {
+            0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(0, 122, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
+        }
+
         .audio-btn { width: 100px; height: 100px; border-radius: 50%; background: #34c759; color: #fff; font-size: 40px; border: none; margin-bottom: 20px; cursor: pointer; box-shadow: 0 6px 20px rgba(52,199,89,0.4); }
         .audio-btn:active { transform: scale(0.95); }
-        .quiz-status { font-size: 22px; font-weight: bold; height: 30px; margin-bottom: 20px; }
+        .quiz-status { font-size: 22px; font-weight: bold; min-height: 30px; margin-bottom: 10px; text-align: center; }
         .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 400px; }
         .quiz-btn { aspect-ratio: 1; background: #fff; border-radius: 16px; font-size: 46px; font-weight: bold; border: 2px solid #eee; box-shadow: 0 4px 10px rgba(0,0,0,0.03); cursor: pointer; }
         .quiz-btn:active { transform: scale(0.95); }
@@ -65,6 +96,9 @@
         .quiz-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #dc3545; }
         
         #quiz-next-actions { display: none; gap: 15px; margin-top: 30px; }
+
+        .memory-container { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .memory-word { font-size: 22px; color: #ff9500; font-weight: bold; letter-spacing: 1px; }
 
         @media (max-width: 768px) {
             #page-home { gap: 6px; }
@@ -77,8 +111,11 @@
 <body>
 
     <div class="header">
-        <button class="back-btn" id="backBtn" onclick="goBack()">◀ 返回</button>
-        <div class="title" id="pageTitle">汉字小精灵</div> <!-- 把默认标题改可爱一点 -->
+        <div class="header-left">
+            <button class="back-btn" id="backBtn" onclick="goBack()">◀ 返回</button>
+            <div class="study-count-badge" id="studyCountBadge">今日第 0 个</div>
+        </div>
+        <div class="title" id="pageTitle">汉字小精灵</div>
         <button class="read-mode-btn" id="readModeBtn" onclick="toggleReadMode()">点读模式</button>
     </div>
 
@@ -90,6 +127,7 @@
         <div class="word-hint" id="menu-word">天空的天</div>
         <button class="menu-btn audio" onclick="playWordVoice()">🔊 听发音</button>
         <button class="menu-btn write" onclick="openWritePage()">✍️ 书写笔画</button>
+        <button class="menu-btn memory" onclick="openMemoryPage()">🧠 记忆书写</button>
         <button class="menu-btn" onclick="openQuizPage()">🧩 听音辨字</button>
     </div>
 
@@ -97,16 +135,32 @@
         <div class="grid-container">
             <div>
                 <div class="tianzige" id="grid-left"></div>
-                <div class="grid-label">示范（持续循环）</div>
+                <div class="grid-label">示范（逐笔循环）</div>
             </div>
             <div>
                 <div class="tianzige" id="grid-right"></div>
                 <div class="grid-label">跟写</div>
             </div>
         </div>
+        <div class="quiz-status" id="writeStatus"></div>
         <div class="action-bar">
             <button class="small-btn" onclick="retryWrite()">🔄 重写</button>
-            <button class="small-btn primary" onclick="openQuizPage()">下一项：听音辨字 ▶</button>
+            <button class="small-btn primary" id="writeNextBtn" onclick="openMemoryPage()">下一步：记忆书写 ▶</button>
+        </div>
+    </div>
+
+    <div class="page" id="page-memory">
+        <div class="memory-container">
+            <div class="tianzige" id="grid-memory"></div>
+            <div class="grid-label">记忆书写（浅灰铺底）</div>
+            <div class="memory-word" id="memory-word"></div>
+            <button class="small-btn" onclick="playWordVoice()">🔊 听发音</button>
+            <button class="small-btn" onclick="openWritePage()">↩ 返回重新学习</button>
+            <div class="quiz-status" id="memoryStatus"></div>
+            <div class="action-bar">
+                <button class="small-btn" onclick="retryMemory()">🔄 重写</button>
+                <button class="small-btn primary" id="memoryNextBtn" onclick="openQuizPage()">下一步：听音辨字 ▶</button>
+            </div>
         </div>
     </div>
 
@@ -128,9 +182,24 @@
         let currentIndex = -1;
         let writerLeft = null;
         let writerRight = null;
+        let writerMemory = null;
+        let leftLoopTimer = null;
+        let leftLoopToken = 0;
+        let currentWriteStroke = 0;
+        let writeMissCount = 0;
+        let memoryMissCount = 0;
         let quizAnswered = false;
         let visitedChars = JSON.parse(localStorage.getItem('visitedChars') || "[]");
-        let isReadMode = false; 
+        let isReadMode = false;
+
+        let isDrawingRight = false;
+        let writeQuizOptions = null;
+        let memoryQuizOptions = null;
+
+        // 新增：控制左侧示范与右侧完成同步，避免动画被中途打断导致残缺
+        let isLeftAnimating = false;
+        let rightAllDone = false;
+        let leftTotalStrokes = 0;
 
         const customWords = {
             "一": "一二的一", "二": "二月的二", "三": "三角的三", "四": "四方的四", "五": "五星的五", "六": "六月的六", "七": "七彩的七", "八": "八方的八", "九": "九月的九", "十": "十分的十", "百": "一百的百", "千": "一千的千", "万": "一万的万", "个": "一个的个", "半": "一半的半",
@@ -164,6 +233,36 @@
             return char + "，" + getPinyinWithTone(char);
         }
 
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        }
+
+        function getTodayStudyData() {
+            const today = getTodayStr();
+            let data = JSON.parse(localStorage.getItem('todayStudyData') || 'null');
+            if (!data || data.date !== today) {
+                data = { date: today, chars: [] };
+            }
+            return data;
+        }
+
+        function updateStudyCountBadge(char) {
+            const data = getTodayStudyData();
+            if (char && !data.chars.includes(char)) {
+                data.chars.push(char);
+                localStorage.setItem('todayStudyData', JSON.stringify(data));
+            }
+            const badge = document.getElementById('studyCountBadge');
+            if (!badge) return;
+            if (char) {
+                const num = data.chars.indexOf(char) + 1;
+                badge.innerText = `今日第 ${num} 个`;
+            } else {
+                badge.innerText = `今日第 ${data.chars.length} 个`;
+            }
+        }
+
         function initHome() {
             const home = document.getElementById('page-home');
             home.innerHTML = '';
@@ -180,6 +279,7 @@
                 };
                 home.appendChild(div);
             });
+            updateStudyCountBadge();
         }
 
         function toggleReadMode() {
@@ -209,6 +309,8 @@
                 visitedChars.push(char);
                 localStorage.setItem('visitedChars', JSON.stringify(visitedChars));
             }
+            updateStudyCountBadge(char);
+
             document.getElementById('menu-char').innerText = char;
             document.getElementById('menu-pinyin').innerText = getPinyinWithTone(char);
             document.getElementById('menu-word').innerText = customWords[char] || (char + "，" + getPinyinWithTone(char));
@@ -217,15 +319,56 @@
             speak(getWordHint(char));
         }
 
+        function clearLeftTimer(invalidateAnimation = true) {
+            // 默认同时取消计时器和当前动画回调；仅清理等待中的计时器时，
+            // 传 false，避免把正在播放的示范动画回调一并作废。
+            if (invalidateAnimation) {
+                leftLoopToken++;
+            }
+            if (leftLoopTimer) {
+                clearTimeout(leftLoopTimer);
+                leftLoopTimer = null;
+            }
+        }
+
+        function cleanupWriters() {
+            clearLeftTimer();
+            isDrawingRight = false;
+            writeQuizOptions = null;
+            memoryQuizOptions = null;
+            isLeftAnimating = false;
+            rightAllDone = false;
+            leftTotalStrokes = 0;
+
+            if (writerLeft) {
+                try { writerLeft.cancelQuiz(); } catch (e) {}
+                writerLeft = null;
+            }
+            if (writerRight) {
+                try { writerRight.cancelQuiz(); } catch (e) {}
+                writerRight = null;
+            }
+            if (writerMemory) {
+                try { writerMemory.cancelQuiz(); } catch (e) {}
+                writerMemory = null;
+            }
+            const gl = document.getElementById('grid-left');
+            const gr = document.getElementById('grid-right');
+            const gm = document.getElementById('grid-memory');
+            if (gl) gl.innerHTML = '';
+            if (gr) gr.innerHTML = '';
+            if (gm) gm.innerHTML = '';
+        }
+
         function goBack() {
-            document.getElementById('grid-left').innerHTML = '';
-            document.getElementById('grid-right').innerHTML = '';
-            writerLeft = null; writerRight = null;
+            const activePage = document.querySelector('.page.active');
+            const activeId = activePage ? activePage.id : '';
+            cleanupWriters();
             initHome();
-            if (document.getElementById('page-write').classList.contains('active') || document.getElementById('page-quiz').classList.contains('active')) {
+            if (activeId === 'page-write' || activeId === 'page-memory' || activeId === 'page-quiz') {
                 openMenu(currentIndex, charList[currentIndex]);
             } else {
-                switchPage('page-home', '汉字小精灵'); // 这里也改了
+                switchPage('page-home', '汉字小精灵');
             }
         }
 
@@ -259,45 +402,299 @@
         }
 
         function playWordVoice() { 
-            speak(getWordHint(charList[currentIndex])); 
+            if (currentIndex >= 0) {
+                speak(getWordHint(charList[currentIndex])); 
+            }
         }
 
-        function openWritePage() {
-            switchPage('page-write', '书写练习');
-            const char = charList[currentIndex];
-            document.getElementById('grid-left').innerHTML = '';
-            document.getElementById('grid-right').innerHTML = '';
+        function forceReleaseRightWriter() {
+            const gridRight = document.getElementById('grid-right');
+            if (!gridRight) return;
+            const svg = gridRight.querySelector('svg');
+            if (!svg) return;
+            try {
+                svg.dispatchEvent(new MouseEvent('mouseup', {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window,
+                    button: 0,
+                    buttons: 0
+                }));
+            } catch (e) {}
+        }
 
-            writerLeft = HanziWriter.create('grid-left', char, {
-                width: 300, height: 300, padding: 10, showOutline: true, strokeColor: '#333333',
-                strokeAnimationSpeed: 0.8, delayBetweenStrokes: 1200, delayBetweenLoops: 1500      
-            });
-            writerLeft.loopCharacterAnimation();
+        window.addEventListener('mouseup', function(e) {
+            if (!isDrawingRight) return;
+            isDrawingRight = false;
+            const gridRight = document.getElementById('grid-right');
+            if (!gridRight) return;
+            if (!(e.target instanceof Node) || !gridRight.contains(e.target)) {
+                forceReleaseRightWriter();
+            }
+        });
 
-            writerRight = HanziWriter.create('grid-right', char, {
-                width: 300, height: 300, padding: 10, showOutline: true, 
-                strokeColor: '#007aff', drawingColor: '#007aff', highlightColor: '#007aff',
-                leniency: 2.0, acceptBackwardsStrokes: true, showHintAfterMisses: 2, highlightOnComplete: true
-            });
+        // 让左侧已经完成的笔画保持显示（固定为深色）
+        function showCompletedLeftStrokes(count) {
+            if (!writerLeft) return;
+            if (count <= 0) return;
+            for (let i = 0; i < count; i++) {
+                try { writerLeft.showStroke(i); } catch (e) { break; }
+            }
+        }
 
-            let missCount = 0;
-            writerRight.quiz({
-                onMistake: function() {
-                    missCount++;
-                    if (missCount >= 5) {
-                        writerRight.cancelQuiz();
-                        writerRight.animateCharacter();
-                        setTimeout(() => { openQuizPage(); }, 1500); 
+        function getTotalStrokes(fallbackStrokeData) {
+            try {
+                if (writerLeft && writerLeft._character && writerLeft._character.strokes) {
+                    return writerLeft._character.strokes.length;
+                }
+            } catch (e) {}
+            try {
+                if (writerRight && writerRight._character && writerRight._character.strokes) {
+                    return writerRight._character.strokes.length;
+                }
+            } catch (e) {}
+            try {
+                if (fallbackStrokeData && fallbackStrokeData.strokes && typeof fallbackStrokeData.strokes.length === 'number') {
+                    return fallbackStrokeData.strokes.length;
+                }
+            } catch (e) {}
+            return 9999;
+        }
+
+        // 左侧参考区：完整保留浅灰轮廓，逐笔循环演示；动画进行中不打断，等播完再同步进度
+        function playLeftStrokeOnce(strokeNum) {
+            clearLeftTimer();
+            if (!writerLeft) return;
+            if (currentWriteStroke !== strokeNum) return;
+            if (!document.getElementById('page-write').classList.contains('active')) return;
+
+            showCompletedLeftStrokes(strokeNum);
+
+            const token = leftLoopToken;
+            const activeWriter = writerLeft;
+            isLeftAnimating = true;
+
+            activeWriter.animateStroke(strokeNum, {
+                onComplete: () => {
+                    if (token !== leftLoopToken) return;
+                    if (writerLeft !== activeWriter) return;
+
+                    isLeftAnimating = false;
+
+                    if (!document.getElementById('page-write').classList.contains('active')) return;
+
+                    if (currentWriteStroke !== strokeNum) {
+                        // 右侧在左侧动画期间完成了这一笔（甚至更多笔）
+                        showCompletedLeftStrokes(currentWriteStroke);
+                        if (!rightAllDone) {
+                            loopLeftStroke(currentWriteStroke);
+                        } else {
+                            showCompletedLeftStrokes(currentWriteStroke + 1);
+                        }
+                    } else {
+                        // 用户还没完成当前笔：动画播完后固定当前笔，稍后重播
+                        showCompletedLeftStrokes(strokeNum + 1);
+                        leftLoopTimer = setTimeout(() => {
+                            if (token === leftLoopToken && currentWriteStroke === strokeNum) {
+                                loopLeftStroke(strokeNum);
+                            }
+                        }, 800);
                     }
                 }
             });
         }
 
+        function loopLeftStroke(strokeNum) {
+            clearLeftTimer();
+            if (!writerLeft) return;
+            if (currentWriteStroke !== strokeNum) return;
+
+            const token = leftLoopToken;
+            leftLoopTimer = setTimeout(() => {
+                if (token !== leftLoopToken) return;
+                if (currentWriteStroke !== strokeNum) return;
+                if (!document.getElementById('page-write').classList.contains('active')) return;
+
+                playLeftStrokeOnce(strokeNum);
+            }, 300);
+        }
+
+        // 第二步：书写笔画
+        function openWritePage() {
+            cleanupWriters();
+            switchPage('page-write', '书写笔画');
+
+            const char = charList[currentIndex];
+            currentWriteStroke = 0;
+            writeMissCount = 0;
+            rightAllDone = false;
+            isLeftAnimating = false;
+
+            const writeStatus = document.getElementById('writeStatus');
+            writeStatus.innerText = '';
+            document.getElementById('writeNextBtn').classList.remove('pulse-highlight');
+
+            const gridRight = document.getElementById('grid-right');
+
+            writerLeft = HanziWriter.create('grid-left', char, {
+                width: 300,
+                height: 300,
+                padding: 10,
+                showOutline: true,
+                outlineColor: '#dcdcdc',
+                showCharacter: false,
+                strokeColor: '#333333',
+                drawingColor: '#333333',
+                strokeAnimationSpeed: 0.8,
+                delayBetweenStrokes: 1200,
+                delayBetweenLoops: 1500
+            });
+
+            leftTotalStrokes = getTotalStrokes(null);
+
+            writerRight = HanziWriter.create('grid-right', char, {
+                width: 300,
+                height: 300,
+                padding: 10,
+                showOutline: true,
+                outlineColor: '#dcdcdc',
+                showCharacter: false,
+                strokeColor: '#007aff',
+                drawingColor: '#007aff',
+                highlightColor: '#007aff',
+                leniency: 2.0,
+                acceptBackwardsStrokes: true,
+                showHintAfterMisses: 2,
+                highlightOnComplete: true
+            });
+
+            loopLeftStroke(0);
+
+            writeQuizOptions = {
+                onMistake: function() {
+                    writeMissCount++;
+                    writeStatus.style.color = '#dc3545';
+                    writeStatus.innerText = '笔顺不对，看看左边继续写~';
+                },
+                onCorrectStroke: function(strokeData) {
+                    try {
+                        const completedStroke = strokeData.strokeNum;
+                        const nextStroke = completedStroke + 1;
+                        currentWriteStroke = nextStroke;
+
+                        if (strokeData.strokesRemaining === 0) {
+                            rightAllDone = true;
+                        }
+
+                        clearLeftTimer(false);
+
+                        writeStatus.style.color = '#28a745';
+                        writeStatus.innerText = '';
+
+                        if (!isLeftAnimating) {
+                            showCompletedLeftStrokes(currentWriteStroke);
+                            if (!rightAllDone) {
+                                loopLeftStroke(currentWriteStroke);
+                            }
+                        }
+                    } catch (e) {}
+                },
+                onComplete: function() {
+                    rightAllDone = true;
+                    clearLeftTimer(false);
+
+                    if (!isLeftAnimating) {
+                        showCompletedLeftStrokes(currentWriteStroke);
+                    }
+
+                    writeStatus.style.color = '#28a745';
+                    writeStatus.innerText = '书写正确！请点击下一步进入记忆书写';
+                    document.getElementById('writeNextBtn').classList.add('pulse-highlight');
+                }
+            };
+
+            writerRight.quiz(writeQuizOptions);
+
+            gridRight.addEventListener('mousedown', function() {
+                isDrawingRight = true;
+            });
+
+            gridRight.addEventListener('mousemove', function(e) {
+                if (isDrawingRight && e.buttons === 0) {
+                    isDrawingRight = false;
+                    forceReleaseRightWriter();
+                }
+            });
+        }
+
         function retryWrite() {
-            if(writerRight) { writerRight.cancelQuiz(); writerRight.quiz(); }
+            openWritePage();
+        }
+
+        function openMemoryPage() {
+            cleanupWriters();
+            switchPage('page-memory', '记忆书写');
+
+            const char = charList[currentIndex];
+            memoryMissCount = 0;
+
+            const memoryStatus = document.getElementById('memoryStatus');
+            memoryStatus.innerText = '';
+            document.getElementById('memoryNextBtn').classList.remove('pulse-highlight');
+            document.getElementById('memory-word').innerText = getWordHint(char);
+
+            const gridMemory = document.getElementById('grid-memory');
+
+            writerMemory = HanziWriter.create('grid-memory', char, {
+                width: 300,
+                height: 300,
+                padding: 10,
+                showOutline: true,
+                outlineColor: '#dcdcdc',
+                showCharacter: false,
+                strokeColor: '#007aff',
+                drawingColor: '#007aff',
+                highlightColor: '#ff9500',
+                leniency: 2.0,
+                acceptBackwardsStrokes: true,
+                showHintAfterMisses: 2
+            });
+
+            memoryQuizOptions = {
+                onMistake: function() {
+                    memoryMissCount++;
+                    memoryStatus.style.color = '#dc3545';
+                    memoryStatus.innerText = '再想想，按标准笔顺写哦~';
+                },
+                onCorrectStroke: function() {
+                    memoryStatus.style.color = '#28a745';
+                    memoryStatus.innerText = '笔顺正确，继续！';
+                },
+                onComplete: function() {
+                    memoryStatus.style.color = '#28a745';
+                    memoryStatus.innerText = '记忆书写正确！请点击下一步';
+                    document.getElementById('memoryNextBtn').classList.add('pulse-highlight');
+                }
+            };
+
+            writerMemory.quiz(memoryQuizOptions);
+        }
+
+        function retryMemory() {
+            if (writerMemory && memoryQuizOptions) {
+                memoryMissCount = 0;
+                const memoryStatus = document.getElementById('memoryStatus');
+                memoryStatus.innerText = '';
+                document.getElementById('memoryNextBtn').classList.remove('pulse-highlight');
+                try { writerMemory.cancelQuiz(); } catch (e) {}
+                writerMemory.quiz(memoryQuizOptions);
+            } else {
+                openMemoryPage();
+            }
         }
 
         function openQuizPage() {
+            cleanupWriters();
             switchPage('page-quiz', '听音辨字');
             playWordVoice();
             quizAnswered = false;
