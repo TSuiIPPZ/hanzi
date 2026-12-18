@@ -279,6 +279,7 @@
 
         function getTodayStudyData() {
             const today = getTodayStr();
+            // 这里只重置“今日完成计数”，不会动独立保存的永久学习记录 learnedChars。
             // 首次升级时清空旧版“进入菜单即计数”的数据，之后按新规则累计。
             if (localStorage.getItem('studyCompletionLogicVersion') !== '2') {
                 localStorage.setItem('todayStudyData', JSON.stringify({ date: today, chars: [] }));
@@ -290,9 +291,29 @@
                 data = { date: today, chars: [] };
                 localStorage.setItem('todayStudyData', JSON.stringify(data));
             }
-            // 清理旧版本“点进去就计数”的历史记录，避免错误数据继续显示。
             data.chars = [...new Set(data.chars)];
             return data;
+        }
+
+        // 永久学习记录：跨天保留，专门决定汉字是否显示为蓝色。
+        // 首次升级时，把旧版蓝色记录 visitedChars 和已有的完成记录迁移进来，避免丢失此前学过的字。
+        function getLearnedChars() {
+            let learned;
+            try { learned = JSON.parse(localStorage.getItem('learnedChars') || 'null'); } catch (e) { learned = null; }
+
+            if (!Array.isArray(learned)) {
+                let oldVisited = [];
+                let oldToday = null;
+                try { oldVisited = JSON.parse(localStorage.getItem('visitedChars') || '[]'); } catch (e) {}
+                try { oldToday = JSON.parse(localStorage.getItem('todayStudyData') || 'null'); } catch (e) {}
+                learned = [
+                    ...(Array.isArray(oldVisited) ? oldVisited : []),
+                    ...(oldToday && Array.isArray(oldToday.chars) ? oldToday.chars : [])
+                ];
+                learned = [...new Set(learned.filter(char => typeof char === 'string' && char.length === 1))];
+                localStorage.setItem('learnedChars', JSON.stringify(learned));
+            }
+            return learned;
         }
 
         function updateStudyCountBadge() {
@@ -301,13 +322,22 @@
             if (badge) badge.innerText = `今日第 ${data.chars.length} 个`;
         }
 
-        function isCompletedToday(char) {
-            return getTodayStudyData().chars.includes(char);
+        function isLearnedChar(char) {
+            return getLearnedChars().includes(char);
         }
 
         function completeCurrentChar() {
             const char = charList[currentIndex];
             if (!char) return;
+
+            // 完成第三关后写入永久学习记录，因此第二天计数清零时，蓝色状态仍然保留。
+            const learned = getLearnedChars();
+            if (!learned.includes(char)) {
+                learned.push(char);
+                localStorage.setItem('learnedChars', JSON.stringify(learned));
+            }
+
+            // 今日计数仍按日期单独记录；同一个字当天只计一次。
             const data = getTodayStudyData();
             if (!data.chars.includes(char)) {
                 data.chars.push(char);
@@ -319,10 +349,11 @@
 
         function initHome() {
             const home = document.getElementById('page-home');
+            const learned = getLearnedChars();
             home.innerHTML = '';
             charList.forEach((char, index) => {
                 const div = document.createElement('div');
-                div.className = 'char-item' + (isCompletedToday(char) ? ' visited' : '');
+                div.className = 'char-item' + (learned.includes(char) ? ' visited' : '');
                 div.innerText = char;
                 div.onclick = () => {
                     if (isReadMode) {
