@@ -54,6 +54,7 @@
         .menu-btn.audio { background: #34c759; color: #fff; }
         .menu-btn.write { background: #007aff; color: #fff; }
         .menu-btn.memory { background: #ff9500; color: #fff; }
+        .menu-btn.quiz { background: #8b5cf6; color: #fff; }
 
         #page-write, #page-memory { justify-content: flex-start; padding-top: 20px; overflow-y: auto; }
         .grid-container { display: flex; gap: 20px; margin-top: 10px; }
@@ -150,7 +151,7 @@
     <div class="header">
         <div class="header-left">
             <button class="back-btn" id="backBtn" onclick="goBack()">◀ 返回</button>
-            <div class="study-count-badge" id="studyCountBadge">今日第 0 个</div>
+            <div class="study-count-badge" id="studyCountBadge">共学习 0 个 · 今日第 0 个</div>
         </div>
         <div class="title" id="pageTitle">汉字小精灵</div>
         <button class="read-mode-btn" id="readModeBtn" onclick="toggleReadMode()">点读模式</button>
@@ -165,7 +166,7 @@
         <button class="menu-btn audio" onclick="playWordVoice()">🔊 听发音</button>
         <button class="menu-btn write" onclick="openWritePage()">✍️ 书写笔画</button>
         <button class="menu-btn memory" onclick="openMemoryPage()">🧠 记忆书写</button>
-        <button class="menu-btn" onclick="openQuizPage()">🧩 听音辨字</button>
+        <button class="menu-btn quiz" onclick="openQuizPage()">🧩 听音辨字</button>
     </div>
 
     <div class="page" id="page-write">
@@ -319,7 +320,7 @@
         function updateStudyCountBadge() {
             const data = getTodayStudyData();
             const badge = document.getElementById('studyCountBadge');
-            if (badge) badge.innerText = `今日第 ${data.chars.length} 个`;
+            if (badge) badge.innerText = `共学习 ${getLearnedChars().length} 个 · 今日第 ${data.chars.length} 个`;
         }
 
         function isLearnedChar(char) {
@@ -461,13 +462,60 @@
             openMenu((currentIndex + 1) % charList.length, charList[(currentIndex + 1) % charList.length]);
         }
 
+        // 优先选择系统中较自然的中文女声；不同设备提供的声音可能不同
+        function getPreferredChineseVoice() {
+            const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+            const chineseVoices = voices.filter(v => /^zh([_-]|$)/i.test(v.lang || ''));
+
+            // 常见中文女声名称优先：苹果 Ting-Ting、微软 Xiaoxiao / Xiaoyi 等
+            const femaleHints = [
+                'ting-ting', 'tingting', 'xiaoxiao', 'xiaoyi',
+                '婷婷', '晓晓', '晓艺', '女声', 'female'
+            ];
+            for (const hint of femaleHints) {
+                const match = chineseVoices.find(v => (v.name || '').toLowerCase().includes(hint));
+                if (match) return match;
+            }
+
+            // 没有明确女声名称时，优先使用简体中文语音
+            return chineseVoices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || chineseVoices[0] || null;
+        }
+
         function speak(text) {
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                alert('当前设备或浏览器不支持语音朗读，请更换浏览器尝试。');
+                return;
+            }
             window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
+            const utterance = new SpeechSynthesisUtterance(String(text || ''));
             utterance.lang = 'zh-CN';
-            utterance.rate = 0.9;
-            utterance.pitch = 1.2; 
+            utterance.rate = 0.84;
+            utterance.pitch = 1.08;
+
+            const selectedVoice = getPreferredChineseVoice();
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+                utterance.lang = selectedVoice.lang || 'zh-CN';
+            }
+
             window.speechSynthesis.speak(utterance);
+            const status = document.getElementById('voiceStatus');
+            if (status) {
+                status.textContent = selectedVoice
+                    ? '当前语音：' + selectedVoice.name
+                    : '当前使用设备默认中文语音';
+            }
+        }
+
+        function previewFemaleVoice() {
+            speak('小朋友你好，我们一起来学习汉字吧。请听清楚每一个字的发音。');
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.addEventListener('voiceschanged', function () {
+                // 让浏览器完成语音列表加载；实际播放时再选择最合适的中文声音
+                getPreferredChineseVoice();
+            });
         }
 
         function playErrorSound() {
