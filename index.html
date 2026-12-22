@@ -37,7 +37,14 @@
         }
 
         .header-actions { display: flex; align-items: center; gap: 8px; }
-        .voice-settings-btn { padding: 8px 12px; font-size: 14px; font-weight: bold; border-radius: 8px; border: 1px solid #16a085; background: #e8f8f5; color: #117864; cursor: pointer; white-space: nowrap; }
+        .voice-settings-btn { min-width: 112px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: .2px; border-radius: 11px; border: 1px solid #b8c2cc; background: linear-gradient(180deg,#fff 0%,#f2f5f8 100%); color: #344054; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 5px rgba(16,24,40,.10), inset 0 1px 0 rgba(255,255,255,.9); transition: background .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease, transform .16s ease; }
+        .voice-settings-btn.profile-pc { color: #155eef; border-color: #84adff; background: linear-gradient(180deg,#f4f8ff 0%,#e5efff 100%); box-shadow: 0 3px 9px rgba(21,94,239,.16), inset 0 1px 0 #fff; }
+        .voice-settings-btn.profile-apple { color: #087e65; border-color: #75d8bd; background: linear-gradient(180deg,#f0fdf9 0%,#d9f8ee 100%); box-shadow: 0 3px 9px rgba(8,126,101,.16), inset 0 1px 0 #fff; }
+        .voice-settings-btn:active { transform: translateY(1px) scale(.96); box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+        .voice-settings-btn.switch-flash { animation: audioSwitchFlash .42s ease; }
+        @keyframes audioSwitchFlash { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+        .voice-btn-icon { font-size: 15px; line-height: 1; }
+        .voice-btn-label { line-height: 1; }
         .read-mode-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #007aff; background: #fff; color: #007aff; cursor: pointer; transition: 0.2s; white-space: nowrap; }
         .read-mode-btn.active { background: #007aff; color: #fff; box-shadow: 0 0 10px rgba(0,122,255,0.4); }
         .voice-modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,0.42); }
@@ -174,7 +181,7 @@
         </div>
         <div class="title" id="pageTitle">汉字小精灵</div>
         <div class="header-actions">
-            <button class="voice-settings-btn" id="voiceSettingsBtn" onclick="openVoiceSettings()">声音设置</button>
+            <button class="voice-settings-btn" id="voiceSettingsBtn" onclick="toggleAudioProfile()" title="点击切换 PC / 苹果配音">切换音频</button>
             <button class="read-mode-btn" id="readModeBtn" onclick="toggleReadMode()">点读模式</button>
         </div>
     </div>
@@ -234,23 +241,6 @@
         </div>
     </div>
 
-    <div class="voice-modal" id="voiceModal" aria-hidden="true">
-        <div class="voice-modal-card" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
-            <div class="voice-modal-title" id="voiceModalTitle">声音设置</div>
-            <div class="voice-modal-desc">只保留两种自然中文女声：PC 电脑声音和苹果设备声音。推荐自动适配，也可以手动切换试听。</div>
-            <label class="voice-label" for="voiceSelect">使用哪一种声音</label>
-            <select id="voiceSelect" class="voice-select" onchange="handleVoiceSelection()">
-                <option value="auto">自动适配本设备（推荐）</option>
-                <option value="pc">PC 电脑自然女声</option>
-                <option value="apple">苹果设备自然女声</option>
-            </select>
-            <div class="voice-current" id="voiceCurrent">正在读取设备语音列表…</div>
-            <div class="voice-modal-actions">
-                <button class="voice-test-btn" onclick="previewSelectedVoice()">试听声音</button>
-                <button class="voice-close-btn" onclick="closeVoiceSettings()">完成</button>
-            </div>
-        </div>
-    </div>
 
     <script>
         const rawChars = "一二三四五六七八九十百千万个半天 地人日月水火山石田土口耳目手足 上下大小中来去坐站走看见听说飞 爸妈爷奶哥弟姐妹我你他她们 云雨风花草树叶鸟虫鱼羊牛马兔 白黑红黄绿青蓝方圆长短高矮 不了的是在和与也都又很最 站坐日月水火山石田禾对云雨风花鸟虫草 家车走秋气树叶片飞会船两亮思床光低故乡色 头里可东西见白的又和竹牙马用几只石多出见 回对妈奶白皮又仔细话把拉呢吗吧加文次找平 办让包钟丁元洗共已经坐要连百还舌点块非常 往瓜进空放安静父身体拍打跑足声音才亮光阳 江南可采莲鱼间东西北南前后左右里外中间 早晚午夜春夏秋冬今明年月日时分秒 霜吹落降飘游池姓李张古吴王清晴眼睛保护事情 请让病相遇喜欢怕言互雷电阵冰冻村叫乡亲战士 想念告诉北京广场非常壮观接觉再做各种梦伙伴 这太阳道送忙尝甜温暖应该岁声音知道帮助得到 爷节姐吹花生字左右红绿时动万复苏柳枝舞歌唱 冰雪化泉水百花齐放百鸟争鸣万里无云 姓氏中国有很多赵钱孙周吴郑王李张孔曹严华 安全玩耍爬山踢球跳绳跑步锻炼身体健康 认真学习专心听讲举手发言完成作业 塘脑袋灰教捕迎阿姨龟披鼓晒极傍越滴溪奔洋坏 淹没冲毁屋猜植如旅备纷刺底炸离察识粗得滩艘 军舰帆稻园孔翠队铜号梧桐掌枫松柏装桦耐守疆 银杉化桂世界雀锦雄鹰翔雁深猛灵孔雀舞 宜实色华谷金尽层丰壮苹劳收季吹肥农忙归戴 湖莲穷荷绝含岭吴雷乌黑压垂户迎扑指针帮助导 永碰特积宇宙杯失板客易浴室扇慢遇兔安根痛最 莺拂堤柳醉咏妆丝绦裁剪脱袄寻羞姑遮掩探嫩符 解触杜鹃邮递裹寄局堆破漏懊丧猬绚籽礼邓坛龄 格握致勃挖选茁移挥填扶亭咨询剧管理宝塔餐厅 曾蒙泞顺踏劝丢告筋疲图课摆座交哈页抢嘻愿意 麦该伯刻突掉湖莲穷荷绝含岭吴雷乌黑压垂户迎 扑指针帮助导永碰特积宇宙杯失板客易浴室扇慢 遇兔安根痛最店决定商夫终完换期蛙卖搬倒泉破 应该花丛伯刻苦突然掉头湖水莲无穷荷叶绝对 晨绒球汉艳服装扮读静停粗影落荒笛舞狂寒径斜 霜赠刘盖菊残君橙橘傲淡犹豫盒颜料票飘争仙浓 抹嫩绿丝剪童归村居醉散杨柳拂堤塔餐厅管理宝 咨询剧层丰壮苹劳收季肥农忙谷金尽宜实色华";
@@ -502,9 +492,10 @@
             openMenu((currentIndex + 1) % charList.length, charList[(currentIndex + 1) % charList.length]);
         }
 
-        // 仅保留两套声音配置：PC（当前满意的微软中文女声）与苹果（系统自然普通话女声）。
+        // 只保留两套配音配置：PC旧版满意女声、苹果设备温柔女声。
+        // 点击顶部“切换音频”按钮，在两套配置间切换；选择保存在当前设备浏览器。
         let availableChineseVoices = [];
-        const VOICE_STORAGE_KEY = 'hanziVoiceProfile';
+        const AUDIO_PROFILE_KEY = 'hanziAudioProfile';
 
         function isAppleTouchDevice() {
             return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -516,82 +507,67 @@
             return window.speechSynthesis.getVoices().filter(v => /^zh([_-]|$)/i.test(v.lang || ''));
         }
 
-        function getVoiceProfile() {
-            const saved = localStorage.getItem(VOICE_STORAGE_KEY) || 'auto';
-            return ['auto', 'pc', 'apple'].includes(saved) ? saved : 'auto';
+        function getAudioProfile() {
+            return localStorage.getItem(AUDIO_PROFILE_KEY) || (isAppleTouchDevice() ? 'apple' : 'pc');
         }
 
-        function getPreferredChineseVoice() {
-            availableChineseVoices = getChineseVoices();
-            if (!availableChineseVoices.length) return null;
-            const profile = getVoiceProfile();
-            const target = profile === 'auto' ? (isAppleTouchDevice() ? 'apple' : 'pc') : profile;
-            const byName = (terms) => availableChineseVoices.find(v =>
-                terms.some(t => (v.name || '').toLowerCase().includes(t)));
+        function chooseProfileVoice(profile) {
+            const voices = availableChineseVoices;
+            if (!voices.length) return null;
+            const find = (hints) => voices.find(v => hints.some(h => (v.name || '').toLowerCase().includes(h)));
 
-            if (target === 'apple') {
-                // iOS/macOS 常见自然普通话女声优先；找不到时回退到简体中文语音。
-                return byName(['ting-ting', 'tingting', '婷婷', 'xiaoxiao', '晓晓']) ||
-                    availableChineseVoices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || availableChineseVoices[0];
+            if (profile === 'apple') {
+                // 苹果系统中文女声优先：Ting-Ting / 婷婷；其次选择其他自然中文女声。
+                return find(['ting-ting', 'tingting', '婷婷', 'mei-jia', 'meijia', '美佳', 'sin-ji', '欣怡', 'female', '女声']) ||
+                    voices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || voices[0];
             }
-            // PC 保留之前满意的微软晓晓女声优先。
-            return byName(['xiaoxiao', '晓晓', 'xiaoyi', '晓艺', 'huihui', '惠惠']) ||
-                availableChineseVoices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || availableChineseVoices[0];
+
+            // PC：沿用用户确认满意的旧版女声优先级，不改变原有音色策略。
+            return find(['ting-ting', 'tingting', 'xiaoxiao', 'xiaoyi', '婷婷', '晓晓', '晓艺', '女声', 'female']) ||
+                voices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || voices[0];
         }
 
-        function refreshVoiceList() {
-            availableChineseVoices = getChineseVoices();
-            const select = document.getElementById('voiceSelect');
-            if (!select) return;
-            select.value = getVoiceProfile();
-            updateVoiceCurrentText();
-        }
-
-        function updateVoiceCurrentText() {
-            const info = document.getElementById('voiceCurrent');
-            if (!info) return;
-            const profile = getVoiceProfile();
-            const target = profile === 'auto' ? (isAppleTouchDevice() ? '苹果设备' : 'PC 电脑') : (profile === 'apple' ? '苹果设备' : 'PC 电脑');
-            const voice = getPreferredChineseVoice();
-            if (!availableChineseVoices.length) {
-                info.textContent = '正在等待设备提供中文语音；请稍后重新打开设置。';
-            } else {
-                info.textContent = (profile === 'auto' ? '自动适配：' : '当前选择：') + target + ' · ' + (voice ? voice.name : '设备默认中文女声');
+        function updateAudioButton(animate = false) {
+            const btn = document.getElementById('voiceSettingsBtn');
+            if (!btn) return;
+            const profile = getAudioProfile();
+            const isApple = profile === 'apple';
+            btn.classList.toggle('profile-apple', isApple);
+            btn.classList.toggle('profile-pc', !isApple);
+            btn.innerHTML = `<span class="voice-btn-icon">${isApple ? '🍎' : '🖥️'}</span><span class="voice-btn-label">${isApple ? '苹果配音' : 'PC配音'}</span><span aria-hidden="true">⇄</span>`;
+            btn.title = `当前使用：${isApple ? '苹果温柔女声' : 'PC自然女声'}；点击切换到${isApple ? 'PC' : '苹果'}配音`;
+            if (animate) {
+                btn.classList.remove('switch-flash');
+                void btn.offsetWidth;
+                btn.classList.add('switch-flash');
             }
         }
 
-        function openVoiceSettings() {
-            refreshVoiceList();
-            document.getElementById('voiceModal').classList.add('open');
-            document.getElementById('voiceModal').setAttribute('aria-hidden', 'false');
-            if (window.speechSynthesis && availableChineseVoices.length === 0) {
-                window.speechSynthesis.getVoices();
-                setTimeout(refreshVoiceList, 300);
-            }
+        function toggleAudioProfile() {
+            const next = getAudioProfile() === 'pc' ? 'apple' : 'pc';
+            localStorage.setItem(AUDIO_PROFILE_KEY, next);
+            updateAudioButton(true);
         }
 
-        function closeVoiceSettings() {
-            document.getElementById('voiceModal').classList.remove('open');
-            document.getElementById('voiceModal').setAttribute('aria-hidden', 'true');
-        }
-
-        function handleVoiceSelection() {
-            const value = document.getElementById('voiceSelect').value;
-            localStorage.setItem(VOICE_STORAGE_KEY, ['auto', 'pc', 'apple'].includes(value) ? value : 'auto');
-            updateVoiceCurrentText();
-        }
-
-        function speak(text, voiceOverride) {
+        function speak(text) {
             if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
                 alert('当前设备或浏览器不支持语音朗读，请更换浏览器尝试。');
                 return;
             }
+            availableChineseVoices = getChineseVoices();
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(String(text || ''));
+            const profile = getAudioProfile();
             utterance.lang = 'zh-CN';
-            utterance.rate = 0.86;
-            utterance.pitch = 1.08;
-            const voice = voiceOverride || getPreferredChineseVoice();
+            if (profile === 'apple') {
+                utterance.rate = 0.80;
+                utterance.pitch = 1.12;
+            } else {
+                // 保持此前PC版已确认的语速、音高与声音选择方式。
+                utterance.rate = 0.84;
+                utterance.pitch = 1.08;
+            }
+            const voice = chooseProfileVoice(profile);
             if (voice) {
                 utterance.voice = voice;
                 utterance.lang = voice.lang || 'zh-CN';
@@ -599,13 +575,10 @@
             window.speechSynthesis.speak(utterance);
         }
 
-        function previewSelectedVoice() {
-            speak('小朋友你好，我们一起来学习汉字吧。请听清楚每一个字的发音。');
-            updateVoiceCurrentText();
-        }
-
         if ('speechSynthesis' in window) {
-            window.speechSynthesis.addEventListener('voiceschanged', function () { refreshVoiceList(); });
+            window.speechSynthesis.addEventListener('voiceschanged', function () {
+                availableChineseVoices = getChineseVoices();
+            });
             window.speechSynthesis.getVoices();
         }
 
@@ -995,16 +968,10 @@
             }
         }
 
-        window.addEventListener('click', function (event) {
-            const modal = document.getElementById('voiceModal');
-            if (event.target === modal) closeVoiceSettings();
-        });
-        window.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') closeVoiceSettings();
-        });
         window.onload = function () {
             initHome();
-            refreshVoiceList();
+            availableChineseVoices = getChineseVoices();
+            updateAudioButton();
         };
     </script>
 </body>
