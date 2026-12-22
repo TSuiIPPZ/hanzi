@@ -36,8 +36,22 @@
             white-space: nowrap;
         }
 
-        .read-mode-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #007aff; background: #fff; color: #007aff; cursor: pointer; transition: 0.2s; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .voice-settings-btn { padding: 8px 12px; font-size: 14px; font-weight: bold; border-radius: 8px; border: 1px solid #16a085; background: #e8f8f5; color: #117864; cursor: pointer; white-space: nowrap; }
+        .read-mode-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #007aff; background: #fff; color: #007aff; cursor: pointer; transition: 0.2s; white-space: nowrap; }
         .read-mode-btn.active { background: #007aff; color: #fff; box-shadow: 0 0 10px rgba(0,122,255,0.4); }
+        .voice-modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,0.42); }
+        .voice-modal.open { display: flex; }
+        .voice-modal-card { width: min(100%, 420px); padding: 22px; border-radius: 18px; background: #fff; box-shadow: 0 12px 40px rgba(0,0,0,0.2); }
+        .voice-modal-title { font-size: 22px; font-weight: bold; text-align: center; margin-bottom: 10px; }
+        .voice-modal-desc { color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 18px; }
+        .voice-label { display: block; font-size: 15px; font-weight: bold; margin-bottom: 8px; }
+        .voice-select { width: 100%; padding: 12px; border: 1px solid #d5dbe0; border-radius: 10px; background: #fff; color: #333; font-size: 16px; }
+        .voice-current { min-height: 38px; padding-top: 10px; color: #667085; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+        .voice-modal-actions { display: flex; gap: 10px; margin-top: 12px; }
+        .voice-modal-actions button { flex: 1; padding: 12px 10px; border: 0; border-radius: 10px; font-size: 16px; font-weight: bold; }
+        .voice-test-btn { background: #e8f8f5; color: #117864; }
+        .voice-close-btn { background: #007aff; color: #fff; }
 
         #page-home { display: none; grid-template-columns: repeat(7, 1fr); gap: 10px; padding: 15px; align-content: start; overflow-y: auto; }
         #page-home.active { display: grid; }
@@ -108,11 +122,13 @@
         #page-write, #page-memory, #page-quiz { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 
         @media (max-width: 768px) {
-            .header { padding: 0 10px; gap: 6px; }
+            .header { padding: 0 8px; gap: 5px; }
+            .header-actions { gap: 5px; }
+            .voice-settings-btn { padding: 7px 8px; font-size: 12px; }
             .title { font-size: clamp(15px, 2.8vw, 20px); }
             .back-btn { padding: 8px 10px; font-size: 14px; }
             .study-count-badge { padding: 5px 8px; font-size: 13px; }
-            .read-mode-btn { padding: 7px 9px; font-size: 13px; }
+            .read-mode-btn { padding: 7px 8px; font-size: 12px; }
             #page-home { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; padding: 10px; }
             .char-item { min-width: 0; font-size: clamp(20px, 4vw, 28px); border-radius: 9px; }
             .big-char { font-size: clamp(76px, 18vw, 100px); }
@@ -143,6 +159,9 @@
         @media (max-width: 420px) {
             #page-home { grid-template-columns: repeat(5, minmax(0, 1fr)); }
             .title { display: none; }
+            .study-count-badge { padding: 5px 6px; font-size: 11px; }
+            .voice-settings-btn { padding: 7px 6px; font-size: 11px; }
+            .read-mode-btn { padding: 7px 6px; font-size: 11px; }
         }
     </style>
 </head>
@@ -154,7 +173,10 @@
             <div class="study-count-badge" id="studyCountBadge">共学习 0 个 · 今日第 0 个</div>
         </div>
         <div class="title" id="pageTitle">汉字小精灵</div>
-        <button class="read-mode-btn" id="readModeBtn" onclick="toggleReadMode()">点读模式</button>
+        <div class="header-actions">
+            <button class="voice-settings-btn" id="voiceSettingsBtn" onclick="openVoiceSettings()">声音设置</button>
+            <button class="read-mode-btn" id="readModeBtn" onclick="toggleReadMode()">点读模式</button>
+        </div>
     </div>
 
     <div class="page active" id="page-home"></div>
@@ -209,6 +231,24 @@
         <div id="quiz-next-actions">
             <button class="small-btn" onclick="goBack()">返回选字</button>
             <button class="small-btn primary" onclick="nextChar()">下一个字 ▶</button>
+        </div>
+    </div>
+
+    <div class="voice-modal" id="voiceModal" aria-hidden="true">
+        <div class="voice-modal-card" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+            <div class="voice-modal-title" id="voiceModalTitle">声音设置</div>
+            <div class="voice-modal-desc">只保留两种自然中文女声：PC 电脑声音和苹果设备声音。推荐自动适配，也可以手动切换试听。</div>
+            <label class="voice-label" for="voiceSelect">使用哪一种声音</label>
+            <select id="voiceSelect" class="voice-select" onchange="handleVoiceSelection()">
+                <option value="auto">自动适配本设备（推荐）</option>
+                <option value="pc">PC 电脑自然女声</option>
+                <option value="apple">苹果设备自然女声</option>
+            </select>
+            <div class="voice-current" id="voiceCurrent">正在读取设备语音列表…</div>
+            <div class="voice-modal-actions">
+                <button class="voice-test-btn" onclick="previewSelectedVoice()">试听声音</button>
+                <button class="voice-close-btn" onclick="closeVoiceSettings()">完成</button>
+            </div>
         </div>
     </div>
 
@@ -462,26 +502,86 @@
             openMenu((currentIndex + 1) % charList.length, charList[(currentIndex + 1) % charList.length]);
         }
 
-        // 优先选择系统中较自然的中文女声；不同设备提供的声音可能不同
-        function getPreferredChineseVoice() {
-            const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-            const chineseVoices = voices.filter(v => /^zh([_-]|$)/i.test(v.lang || ''));
+        // 仅保留两套声音配置：PC（当前满意的微软中文女声）与苹果（系统自然普通话女声）。
+        let availableChineseVoices = [];
+        const VOICE_STORAGE_KEY = 'hanziVoiceProfile';
 
-            // 常见中文女声名称优先：苹果 Ting-Ting、微软 Xiaoxiao / Xiaoyi 等
-            const femaleHints = [
-                'ting-ting', 'tingting', 'xiaoxiao', 'xiaoyi',
-                '婷婷', '晓晓', '晓艺', '女声', 'female'
-            ];
-            for (const hint of femaleHints) {
-                const match = chineseVoices.find(v => (v.name || '').toLowerCase().includes(hint));
-                if (match) return match;
-            }
-
-            // 没有明确女声名称时，优先使用简体中文语音
-            return chineseVoices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || chineseVoices[0] || null;
+        function isAppleTouchDevice() {
+            return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
-        function speak(text) {
+        function getChineseVoices() {
+            if (!('speechSynthesis' in window)) return [];
+            return window.speechSynthesis.getVoices().filter(v => /^zh([_-]|$)/i.test(v.lang || ''));
+        }
+
+        function getVoiceProfile() {
+            const saved = localStorage.getItem(VOICE_STORAGE_KEY) || 'auto';
+            return ['auto', 'pc', 'apple'].includes(saved) ? saved : 'auto';
+        }
+
+        function getPreferredChineseVoice() {
+            availableChineseVoices = getChineseVoices();
+            if (!availableChineseVoices.length) return null;
+            const profile = getVoiceProfile();
+            const target = profile === 'auto' ? (isAppleTouchDevice() ? 'apple' : 'pc') : profile;
+            const byName = (terms) => availableChineseVoices.find(v =>
+                terms.some(t => (v.name || '').toLowerCase().includes(t)));
+
+            if (target === 'apple') {
+                // iOS/macOS 常见自然普通话女声优先；找不到时回退到简体中文语音。
+                return byName(['ting-ting', 'tingting', '婷婷', 'xiaoxiao', '晓晓']) ||
+                    availableChineseVoices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || availableChineseVoices[0];
+            }
+            // PC 保留之前满意的微软晓晓女声优先。
+            return byName(['xiaoxiao', '晓晓', 'xiaoyi', '晓艺', 'huihui', '惠惠']) ||
+                availableChineseVoices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || availableChineseVoices[0];
+        }
+
+        function refreshVoiceList() {
+            availableChineseVoices = getChineseVoices();
+            const select = document.getElementById('voiceSelect');
+            if (!select) return;
+            select.value = getVoiceProfile();
+            updateVoiceCurrentText();
+        }
+
+        function updateVoiceCurrentText() {
+            const info = document.getElementById('voiceCurrent');
+            if (!info) return;
+            const profile = getVoiceProfile();
+            const target = profile === 'auto' ? (isAppleTouchDevice() ? '苹果设备' : 'PC 电脑') : (profile === 'apple' ? '苹果设备' : 'PC 电脑');
+            const voice = getPreferredChineseVoice();
+            if (!availableChineseVoices.length) {
+                info.textContent = '正在等待设备提供中文语音；请稍后重新打开设置。';
+            } else {
+                info.textContent = (profile === 'auto' ? '自动适配：' : '当前选择：') + target + ' · ' + (voice ? voice.name : '设备默认中文女声');
+            }
+        }
+
+        function openVoiceSettings() {
+            refreshVoiceList();
+            document.getElementById('voiceModal').classList.add('open');
+            document.getElementById('voiceModal').setAttribute('aria-hidden', 'false');
+            if (window.speechSynthesis && availableChineseVoices.length === 0) {
+                window.speechSynthesis.getVoices();
+                setTimeout(refreshVoiceList, 300);
+            }
+        }
+
+        function closeVoiceSettings() {
+            document.getElementById('voiceModal').classList.remove('open');
+            document.getElementById('voiceModal').setAttribute('aria-hidden', 'true');
+        }
+
+        function handleVoiceSelection() {
+            const value = document.getElementById('voiceSelect').value;
+            localStorage.setItem(VOICE_STORAGE_KEY, ['auto', 'pc', 'apple'].includes(value) ? value : 'auto');
+            updateVoiceCurrentText();
+        }
+
+        function speak(text, voiceOverride) {
             if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
                 alert('当前设备或浏览器不支持语音朗读，请更换浏览器尝试。');
                 return;
@@ -489,33 +589,24 @@
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(String(text || ''));
             utterance.lang = 'zh-CN';
-            utterance.rate = 0.84;
+            utterance.rate = 0.86;
             utterance.pitch = 1.08;
-
-            const selectedVoice = getPreferredChineseVoice();
-            if (selectedVoice) {
-                utterance.voice = selectedVoice;
-                utterance.lang = selectedVoice.lang || 'zh-CN';
+            const voice = voiceOverride || getPreferredChineseVoice();
+            if (voice) {
+                utterance.voice = voice;
+                utterance.lang = voice.lang || 'zh-CN';
             }
-
             window.speechSynthesis.speak(utterance);
-            const status = document.getElementById('voiceStatus');
-            if (status) {
-                status.textContent = selectedVoice
-                    ? '当前语音：' + selectedVoice.name
-                    : '当前使用设备默认中文语音';
-            }
         }
 
-        function previewFemaleVoice() {
+        function previewSelectedVoice() {
             speak('小朋友你好，我们一起来学习汉字吧。请听清楚每一个字的发音。');
+            updateVoiceCurrentText();
         }
 
         if ('speechSynthesis' in window) {
-            window.speechSynthesis.addEventListener('voiceschanged', function () {
-                // 让浏览器完成语音列表加载；实际播放时再选择最合适的中文声音
-                getPreferredChineseVoice();
-            });
+            window.speechSynthesis.addEventListener('voiceschanged', function () { refreshVoiceList(); });
+            window.speechSynthesis.getVoices();
         }
 
         function playErrorSound() {
@@ -904,7 +995,17 @@
             }
         }
 
-        window.onload = initHome;
+        window.addEventListener('click', function (event) {
+            const modal = document.getElementById('voiceModal');
+            if (event.target === modal) closeVoiceSettings();
+        });
+        window.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeVoiceSettings();
+        });
+        window.onload = function () {
+            initHome();
+            refreshVoiceList();
+        };
     </script>
 </body>
 </html>
