@@ -12,6 +12,7 @@
     <title>汉字小精灵</title>
     <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         html, body { min-height: 100%; }
@@ -37,14 +38,8 @@
         }
 
         .header-actions { display: flex; align-items: center; gap: 8px; }
-        .voice-settings-btn { min-width: 112px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: .2px; border-radius: 11px; border: 1px solid #b8c2cc; background: linear-gradient(180deg,#fff 0%,#f2f5f8 100%); color: #344054; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 5px rgba(16,24,40,.10), inset 0 1px 0 rgba(255,255,255,.9); transition: background .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease, transform .16s ease; }
-        .voice-settings-btn.profile-pc { color: #155eef; border-color: #84adff; background: linear-gradient(180deg,#f4f8ff 0%,#e5efff 100%); box-shadow: 0 3px 9px rgba(21,94,239,.16), inset 0 1px 0 #fff; }
-        .voice-settings-btn.profile-apple { color: #087e65; border-color: #75d8bd; background: linear-gradient(180deg,#f0fdf9 0%,#d9f8ee 100%); box-shadow: 0 3px 9px rgba(8,126,101,.16), inset 0 1px 0 #fff; }
         .voice-settings-btn:active { transform: translateY(1px) scale(.96); box-shadow: 0 1px 3px rgba(16,24,40,.12); }
-        .voice-settings-btn.switch-flash { animation: audioSwitchFlash .42s ease; }
-        @keyframes audioSwitchFlash { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
-        .voice-btn-icon { font-size: 15px; line-height: 1; }
-        .voice-btn-label { line-height: 1; }
+        .audio-export-btn:disabled { opacity: .55; cursor: wait; }
         .read-mode-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #007aff; background: #fff; color: #007aff; cursor: pointer; transition: 0.2s; white-space: nowrap; }
         .read-mode-btn.active { background: #007aff; color: #fff; box-shadow: 0 0 10px rgba(0,122,255,0.4); }
         .voice-modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,0.42); }
@@ -131,7 +126,6 @@
         @media (max-width: 768px) {
             .header { padding: 0 8px; gap: 5px; }
             .header-actions { gap: 5px; }
-            .voice-settings-btn { padding: 7px 8px; font-size: 12px; }
             .title { font-size: clamp(15px, 2.8vw, 20px); }
             .back-btn { padding: 8px 10px; font-size: 14px; }
             .study-count-badge { padding: 5px 8px; font-size: 13px; }
@@ -167,7 +161,6 @@
             #page-home { grid-template-columns: repeat(5, minmax(0, 1fr)); }
             .title { display: none; }
             .study-count-badge { padding: 5px 6px; font-size: 11px; }
-            .voice-settings-btn { padding: 7px 6px; font-size: 11px; }
             .read-mode-btn { padding: 7px 6px; font-size: 11px; }
         }
     </style>
@@ -181,7 +174,6 @@
         </div>
         <div class="title" id="pageTitle">汉字小精灵</div>
         <div class="header-actions">
-            <button class="voice-settings-btn" id="voiceSettingsBtn" onclick="toggleAudioProfile()" title="点击切换 PC / 苹果配音">切换音频</button>
             <button class="read-mode-btn" id="readModeBtn" onclick="toggleReadMode()">点读模式</button>
         </div>
     </div>
@@ -240,6 +232,7 @@
             <button class="small-btn primary" onclick="nextChar()">下一个字 ▶</button>
         </div>
     </div>
+
 
     <script>
         const rawChars = "一二三四五六七八九十百千万个半天 地人日月水火山石田土口耳目手足 上下大小中来去坐站走看见听说飞 爸妈爷奶哥弟姐妹我你他她们 云雨风花草树叶鸟虫鱼羊牛马兔 白黑红黄绿青蓝方圆长短高矮 不了的是在和与也都又很最 站坐日月水火山石田禾对云雨风花鸟虫草 家车走秋气树叶片飞会船两亮思床光低故乡色 头里可东西见白的又和竹牙马用几只石多出见 回对妈奶白皮又仔细话把拉呢吗吧加文次找平 办让包钟丁元洗共已经坐要连百还舌点块非常 往瓜进空放安静父身体拍打跑足声音才亮光阳 江南可采莲鱼间东西北南前后左右里外中间 早晚午夜春夏秋冬今明年月日时分秒 霜吹落降飘游池姓李张古吴王清晴眼睛保护事情 请让病相遇喜欢怕言互雷电阵冰冻村叫乡亲战士 想念告诉北京广场非常壮观接觉再做各种梦伙伴 这太阳道送忙尝甜温暖应该岁声音知道帮助得到 爷节姐吹花生字左右红绿时动万复苏柳枝舞歌唱 冰雪化泉水百花齐放百鸟争鸣万里无云 姓氏中国有很多赵钱孙周吴郑王李张孔曹严华 安全玩耍爬山踢球跳绳跑步锻炼身体健康 认真学习专心听讲举手发言完成作业 塘脑袋灰教捕迎阿姨龟披鼓晒极傍越滴溪奔洋坏 淹没冲毁屋猜植如旅备纷刺底炸离察识粗得滩艘 军舰帆稻园孔翠队铜号梧桐掌枫松柏装桦耐守疆 银杉化桂世界雀锦雄鹰翔雁深猛灵孔雀舞 宜实色华谷金尽层丰壮苹劳收季吹肥农忙归戴 湖莲穷荷绝含岭吴雷乌黑压垂户迎扑指针帮助导 永碰特积宇宙杯失板客易浴室扇慢遇兔安根痛最 莺拂堤柳醉咏妆丝绦裁剪脱袄寻羞姑遮掩探嫩符 解触杜鹃邮递裹寄局堆破漏懊丧猬绚籽礼邓坛龄 格握致勃挖选茁移挥填扶亭咨询剧管理宝塔餐厅 曾蒙泞顺踏劝丢告筋疲图课摆座交哈页抢嘻愿意 麦该伯刻突掉湖莲穷荷绝含岭吴雷乌黑压垂户迎 扑指针帮助导永碰特积宇宙杯失板客易浴室扇慢 遇兔安根痛最店决定商夫终完换期蛙卖搬倒泉破 应该花丛伯刻苦突然掉头湖水莲无穷荷叶绝对 晨绒球汉艳服装扮读静停粗影落荒笛舞狂寒径斜 霜赠刘盖菊残君橙橘傲淡犹豫盒颜料票飘争仙浓 抹嫩绿丝剪童归村居醉散杨柳拂堤塔餐厅管理宝 咨询剧层丰壮苹劳收季肥农忙谷金尽宜实色华";
@@ -494,87 +487,38 @@
             openMenu((currentIndex + 1) % charList.length, charList[(currentIndex + 1) % charList.length]);
         }
 
-        // 只保留两套配音配置：PC旧版满意女声、苹果设备候选 4 音色。
-        // 点击顶部“切换音频”按钮，在两套配置间切换；选择保存在当前设备浏览器。
+        // 仅保留 PC 端原有自然女声配音逻辑。
         let availableChineseVoices = [];
-        const AUDIO_PROFILE_KEY = 'hanziAudioProfile';
-
-        function isAppleTouchDevice() {
-            return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        }
 
         function getChineseVoices() {
             if (!('speechSynthesis' in window)) return [];
             return window.speechSynthesis.getVoices().filter(v => /^zh([_-]|$)/i.test(v.lang || ''));
         }
 
-        function getAudioProfile() {
-            return localStorage.getItem(AUDIO_PROFILE_KEY) || (isAppleTouchDevice() ? 'apple' : 'pc');
-        }
-
-        function chooseProfileVoice(profile) {
+        function choosePCVoice() {
             const voices = availableChineseVoices;
             if (!voices.length) return null;
-            const find = (hints) => voices.find(v => hints.some(h => (v.name || '').toLowerCase().includes(h)));
-
-            if (profile === 'apple') {
-                // 使用用户试听后选定的候选 4；候选排序与试听面板一致：大陆普通话优先，其余中文语音补充。
-                const mainlandVoices = voices.filter(v => /^zh[-_]CN/i.test(v.lang || ''));
-                const otherChineseVoices = voices.filter(v => !/^zh[-_]CN/i.test(v.lang || ''));
-                const orderedAppleVoices = [...mainlandVoices, ...otherChineseVoices].slice(0, 5);
-                return orderedAppleVoices[3] || mainlandVoices[0] || voices[0];
-            }
-
-            // PC：沿用用户确认满意的旧版女声优先级，不改变原有音色策略。
-            return find(['ting-ting', 'tingting', 'xiaoxiao', 'xiaoyi', '婷婷', '晓晓', '晓艺', '女声', 'female']) ||
-                voices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || voices[0];
-        }
-
-        function updateAudioButton(animate = false) {
-            const btn = document.getElementById('voiceSettingsBtn');
-            if (!btn) return;
-            const profile = getAudioProfile();
-            const isApple = profile === 'apple';
-            btn.classList.toggle('profile-apple', isApple);
-            btn.classList.toggle('profile-pc', !isApple);
-            btn.innerHTML = `<span class="voice-btn-icon">${isApple ? '🍎' : '🖥️'}</span><span class="voice-btn-label">${isApple ? '苹果配音' : 'PC配音'}</span><span aria-hidden="true">⇄</span>`;
-            btn.title = `当前使用：${isApple ? '苹果温柔女声' : 'PC自然女声'}；点击切换到${isApple ? 'PC' : '苹果'}配音`;
-            if (animate) {
-                btn.classList.remove('switch-flash');
-                void btn.offsetWidth;
-                btn.classList.add('switch-flash');
-            }
-        }
-
-        function toggleAudioProfile() {
-            const next = getAudioProfile() === 'pc' ? 'apple' : 'pc';
-            localStorage.setItem(AUDIO_PROFILE_KEY, next);
-            updateAudioButton(true);
+            return voices.find(v =>
+                ['ting-ting', 'tingting', 'xiaoxiao', 'xiaoyi', '婷婷', '晓晓', '晓艺', '女声', 'female']
+                    .some(h => (v.name || '').toLowerCase().includes(h))
+            ) || voices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || voices[0];
         }
 
         function speak(text) {
+            // 单字“地”用明确语义的“大地”朗读，固定读 dì（第四声）。
+            const speechText = String(text || '') === '地' ? '大地' : String(text || '');
             if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
                 alert('当前设备或浏览器不支持语音朗读，请更换浏览器尝试。');
                 return;
             }
             availableChineseVoices = getChineseVoices();
             window.speechSynthesis.cancel();
-            // 单字“地”使用带有明确语义的词组“大地”，确保合成语音采用 dì（第四声）。
-            const speechText = String(text || '') === '地' ? '大地' : String(text || '');
             const utterance = new SpeechSynthesisUtterance(speechText);
-            const profile = getAudioProfile();
             utterance.lang = 'zh-CN';
-            if (profile === 'apple') {
-                // 恢复用户认可的苹果自然女声参数；PC 配音保持不变。
-                utterance.rate = 0.86;
-                utterance.pitch = 1.06;
-            } else {
-                // 保持此前PC版已确认的语速、音高与声音选择方式。
-                utterance.rate = 0.84;
-                utterance.pitch = 1.08;
-            }
-            const voice = chooseProfileVoice(profile);
+            // 保持用户确认满意的 PC 原版语速、音调和声音优先级。
+            utterance.rate = 0.84;
+            utterance.pitch = 1.08;
+            const voice = choosePCVoice();
             if (voice) {
                 utterance.voice = voice;
                 utterance.lang = voice.lang || 'zh-CN';
@@ -978,7 +922,6 @@
         window.onload = function () {
             initHome();
             availableChineseVoices = getChineseVoices();
-            updateAudioButton();
         };
     </script>
 </body>
