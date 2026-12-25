@@ -3,12 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="汉字小精灵">
     <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%23FFD166'/><text x='50%25' y='58%25' font-family='sans-serif' font-size='260' font-weight='bold' fill='%23FFFFFF' text-anchor='middle' dominant-baseline='middle'>字</text><circle cx='210' cy='350' r='16' fill='%23333333'/><circle cx='300' cy='350' r='16' fill='%23333333'/><circle cx='170' cy='380' r='22' fill='%23FF8A8A' opacity='0.6'/><circle cx='340' cy='380' r='22' fill='%23FF8A8A' opacity='0.6'/></svg>">
-    
     <title>汉字小精灵</title>
     <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.min.js"></script>
@@ -17,50 +15,21 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         html, body { min-height: 100%; }
         body { font-family: -apple-system, sans-serif; background-color: #f4f6f8; color: #333; height: 100vh; height: 100dvh; width: 100%; overflow: hidden; }
-        
         .page { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100% - 60px); height: calc(100dvh - 60px); display: none; flex-direction: column; align-items: center; justify-content: center; background: #f4f6f8; z-index: 10; }
         .page.active { display: flex; }
-
-        .header { position: absolute; top: 0; left: 0; width: 100%; height: 60px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 100; }
+        .header { position: absolute; top: 0; left: 0; width: 100%; height: 60px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 1200; }
         .header-left { display: flex; align-items: center; gap: 8px; }
         .back-btn { padding: 8px 15px; font-size: 16px; background: #eef2f5; border: none; border-radius: 8px; color: #007aff; font-weight: bold; display: none; }
-        .title { font-size: 20px; font-weight: bold; }
-        
-        .study-count-badge {
-            padding: 6px 12px;
-            font-size: 15px;
-            font-weight: bold;
-            border-radius: 8px;
-            background: #fff3cd;
-            color: #b45309;
-            border: 1px solid #fde68a;
-            white-space: nowrap;
-        }
-
+        .title { font-size: 20px; font-weight: bold; display: none !important; }
+        .study-count-badge { padding: 6px 12px; font-size: 15px; font-weight: bold; border-radius: 8px; background: #fff3cd; color: #b45309; border: 1px solid #fde68a; white-space: nowrap; }
         .header-actions { display: flex; align-items: center; gap: 8px; }
-        .voice-settings-btn:active { transform: translateY(1px) scale(.96); box-shadow: 0 1px 3px rgba(16,24,40,.12); }
-        .audio-export-btn:disabled { opacity: .55; cursor: wait; }
         .read-mode-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #007aff; background: #fff; color: #007aff; cursor: pointer; transition: 0.2s; white-space: nowrap; }
         .read-mode-btn.active { background: #007aff; color: #fff; box-shadow: 0 0 10px rgba(0,122,255,0.4); }
-        .voice-modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,0.42); }
-        .voice-modal.open { display: flex; }
-        .voice-modal-card { width: min(100%, 420px); padding: 22px; border-radius: 18px; background: #fff; box-shadow: 0 12px 40px rgba(0,0,0,0.2); }
-        .voice-modal-title { font-size: 22px; font-weight: bold; text-align: center; margin-bottom: 10px; }
-        .voice-modal-desc { color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 18px; }
-        .voice-label { display: block; font-size: 15px; font-weight: bold; margin-bottom: 8px; }
-        .voice-select { width: 100%; padding: 12px; border: 1px solid #d5dbe0; border-radius: 10px; background: #fff; color: #333; font-size: 16px; }
-        .voice-current { min-height: 38px; padding-top: 10px; color: #667085; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-        .voice-modal-actions { display: flex; gap: 10px; margin-top: 12px; }
-        .voice-modal-actions button { flex: 1; padding: 12px 10px; border: 0; border-radius: 10px; font-size: 16px; font-weight: bold; }
-        .voice-test-btn { background: #e8f8f5; color: #117864; }
-        .voice-close-btn { background: #007aff; color: #fff; }
-
         #page-home { display: none; grid-template-columns: repeat(7, 1fr); gap: 10px; padding: 15px; align-content: start; overflow-y: auto; }
         #page-home.active { display: grid; }
         .char-item { aspect-ratio: 1; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; color: #333; box-shadow: 0 4px 10px rgba(0,0,0,0.03); cursor: pointer; }
         .char-item:active { transform: scale(0.92); }
         .char-item.visited { color: #007aff; background: #e6f0ff; }
-
         .big-char { font-size: 100px; font-weight: bold; color: #007aff; margin-bottom: 5px; cursor: pointer; transition: 0.1s; }
         .big-char:active { transform: scale(0.95); }
         .pinyin-text { font-size: 24px; color: #666; letter-spacing: 2px; font-weight: 500; }
@@ -71,39 +40,18 @@
         .menu-btn.write { background: #007aff; color: #fff; }
         .menu-btn.memory { background: #ff9500; color: #fff; }
         .menu-btn.quiz { background: #8b5cf6; color: #fff; }
-
         #page-write, #page-memory { justify-content: flex-start; padding-top: 20px; overflow-y: auto; }
         .grid-container { display: flex; gap: 20px; margin-top: 10px; }
-        .tianzige {
-            width: 300px;
-            height: 300px;
-            min-width: 300px;
-            background: #fff;
-            border: 2px dashed #ccc;
-            border-radius: 12px;
-            position: relative;
-            flex-shrink: 0;
-            overflow: hidden;
-            touch-action: none;
-        }
+        .tianzige { width: 300px; height: 300px; min-width: 300px; background: #fff; border: 2px dashed #ccc; border-radius: 12px; position: relative; flex-shrink: 0; overflow: hidden; touch-action: none; }
         .tianzige::before, .tianzige::after { content: ''; position: absolute; background: #f0f0f0; pointer-events: none; }
         .tianzige::before { width: 2px; height: 100%; left: 50%; top: 0; }
         .tianzige::after { height: 2px; width: 100%; left: 0; top: 50%; }
         .grid-label { text-align: center; font-size: 14px; color: #888; margin-top: 10px; }
-        
         .action-bar { display: flex; gap: 15px; margin-top: 20px; margin-bottom: 25px; }
         .small-btn { padding: 12px 20px; font-size: 18px; font-weight: bold; border-radius: 12px; border: none; background: #fff; color: #333; box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; }
         .small-btn.primary { background: #007aff; color: #fff; }
-
-        .pulse-highlight {
-            animation: pulseBtn 1.2s infinite;
-        }
-        @keyframes pulseBtn {
-            0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.5); }
-            70% { box-shadow: 0 0 0 12px rgba(0, 122, 255, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
-        }
-
+        .pulse-highlight { animation: pulseBtn 1.2s infinite; }
+        @keyframes pulseBtn { 0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.5); } 70% { box-shadow: 0 0 0 12px rgba(0, 122, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); } }
         .audio-btn { width: 100px; height: 100px; border-radius: 50%; background: #34c759; color: #fff; font-size: 40px; border: none; margin-bottom: 20px; cursor: pointer; box-shadow: 0 6px 20px rgba(52,199,89,0.4); }
         .audio-btn:active { transform: scale(0.95); }
         .quiz-status { font-size: 22px; font-weight: bold; min-height: 30px; margin-bottom: 10px; text-align: center; }
@@ -112,21 +60,16 @@
         .quiz-btn:active { transform: scale(0.95); }
         .quiz-btn.correct { background: #d4edda; border-color: #28a745; color: #28a745; }
         .quiz-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #dc3545; }
-        
         #quiz-next-actions { display: none; gap: 15px; margin-top: 30px; }
-
         .memory-container { display: flex; flex-direction: column; align-items: center; gap: 12px; }
         .memory-word { font-size: 22px; color: #ff9500; font-weight: bold; letter-spacing: 1px; }
-
         button { touch-action: manipulation; }
         .tianzige svg { display: block; max-width: 100%; height: auto; }
         #page-home { padding-bottom: max(15px, env(safe-area-inset-bottom)); }
         #page-write, #page-memory, #page-quiz { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-
         @media (max-width: 768px) {
             .header { padding: 0 8px; gap: 5px; }
             .header-actions { gap: 5px; }
-            .title { font-size: clamp(15px, 2.8vw, 20px); }
             .back-btn { padding: 8px 10px; font-size: 14px; }
             .study-count-badge { padding: 5px 8px; font-size: 13px; }
             .read-mode-btn { padding: 7px 8px; font-size: 12px; }
@@ -137,49 +80,68 @@
             .menu-btn { padding: 14px; margin: 6px 0; font-size: 18px; }
             #page-write, #page-memory { padding: 10px 8px 18px; justify-content: flex-start; }
             .grid-container { flex-direction: column; align-items: center; gap: 8px; margin-top: 0; }
-            .tianzige { width: min(300px, calc(100vw - 36px)); height: auto; aspect-ratio: 1; min-width: 0; transform: none; margin: 0 auto; }
+            .tianzige { width: min(300px, calc(100vw - 36px)); height: auto; aspect-ratio: 1; min-width: 0; margin: 0 auto; }
             .grid-label { margin-top: 5px; font-size: 13px; }
             .action-bar { gap: 8px; margin: 12px 0 18px; flex-wrap: wrap; justify-content: center; }
             .small-btn { padding: 11px 14px; font-size: 16px; }
-            .memory-container { width: 100%; gap: 8px; }
             .memory-word { font-size: 19px; }
             .quiz-options { width: min(92vw, 400px); gap: 12px; }
             .quiz-btn { font-size: clamp(34px, 10vw, 46px); }
             .quiz-status { font-size: 19px; padding: 0 10px; }
         }
-        @media (max-height: 700px) and (orientation: landscape) {
-            #page-write, #page-memory { padding-top: 6px; }
-            .grid-container { flex-direction: row; justify-content: center; gap: 14px; }
-            .tianzige { width: min(34vh, 260px); height: auto; aspect-ratio: 1; }
-            .action-bar { margin: 8px 0 10px; }
-            .small-btn { padding: 8px 12px; font-size: 15px; }
-            .grid-label { margin-top: 3px; }
-            .memory-container { gap: 5px; }
-            .memory-word { font-size: 17px; }
-        }
         @media (max-width: 420px) {
             #page-home { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-            .title { display: none; }
-            .study-count-badge { padding: 5px 6px; font-size: 11px; }
+            .study-count-badge { padding: 5px 6px; font-size: 11px; max-width: 42vw; overflow: hidden; text-overflow: ellipsis; }
             .read-mode-btn { padding: 7px 6px; font-size: 11px; }
         }
+        .header-center { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2; max-width: 55%; overflow: hidden; }
+        .reward-bar { font-size: 22px; font-weight: bold; color: #333; background: transparent; border: none; padding: 0; white-space: nowrap; letter-spacing: 1px; line-height: 1.2; text-align: center; }
+        .test-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #8b5cf6; background: #fff; color: #8b5cf6; cursor: pointer; white-space: nowrap; }
+        .test-return-btn { padding: 8px 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1px solid #007aff; background: #007aff; color: #fff; cursor: pointer; display: none; white-space: nowrap; }
+        .test-overlay { position: fixed; top: 60px; left: 0; right: 0; bottom: 0; z-index: 1100; display: none; background: #f4f6f8; }
+        .test-overlay.open { display: flex; }
+        .test-panel { width: 100%; height: 100%; overflow-y: auto; background: #f4f6f8; padding: 16px; display: flex; flex-direction: column; align-items: center; }
+        .test-panel > * { width: 100%; max-width: 480px; }
+        .test-progress { text-align: center; font-size: 16px; font-weight: bold; color: #666; margin-bottom: 8px; }
+        .test-audio { width: 78px; height: 78px; border-radius: 50%; background: #34c759; color: #fff; font-size: 34px; border: none; display: block; margin: 8px auto 12px; box-shadow: 0 6px 20px rgba(52,199,89,0.4); cursor: pointer; }
+        .test-status { text-align: center; font-size: 17px; font-weight: bold; min-height: 26px; margin-bottom: 12px; color: #333; }
+        .test-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+        .test-option { aspect-ratio: 1; background: #fff; border-radius: 14px; font-size: clamp(32px, 9vw, 42px); font-weight: bold; border: 2px solid #eee; box-shadow: 0 4px 10px rgba(0,0,0,0.03); cursor: pointer; color: #333; }
+        .test-option.correct { background: #d4edda; border-color: #28a745; color: #28a745; }
+        .test-option.wrong { background: #f8d7da; border-color: #dc3545; color: #dc3545; }
+        .test-result { text-align: center; font-size: 18px; font-weight: bold; line-height: 1.7; margin: 20px 0 12px; color: #333; }
+        .test-actions { display: flex; gap: 10px; margin-top: 8px; justify-content: center; }
+        .test-actions button { flex: 1; max-width: 220px; padding: 14px 12px; border: none; border-radius: 12px; font-size: 17px; font-weight: bold; cursor: pointer; }
+        .test-close-btn { background: #007aff; color: #fff; }
+        .claim-modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,0.45); }
+        .claim-modal.open { display: flex; }
+        .claim-card { width: min(100%, 340px); background: #fff; border-radius: 18px; padding: 28px 22px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.2); }
+        .claim-card h3 { font-size: 22px; margin-bottom: 10px; color: #333; }
+        .claim-card p { font-size: 16px; color: #666; margin-bottom: 20px; line-height: 1.5; }
+        .claim-card .claim-star { font-size: 42px; margin-bottom: 16px; }
+        .claim-card button { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; background: #ff9500; color: #fff; cursor: pointer; }
+        @media (max-width: 768px) { .test-btn, .test-return-btn { padding: 7px 8px; font-size: 12px; } .reward-bar { font-size: 18px; } }
+        @media (max-width: 420px) { .test-btn, .test-return-btn { padding: 7px 6px; font-size: 11px; } .reward-bar { font-size: 16px; } }
     </style>
 </head>
 <body>
-
     <div class="header">
         <div class="header-left">
             <button class="back-btn" id="backBtn" onclick="goBack()">◀ 返回</button>
             <div class="study-count-badge" id="studyCountBadge">共学习 0 个 · 今日第 0 个</div>
         </div>
-        <div class="title" id="pageTitle">汉字小精灵</div>
+        <div class="header-center">
+            <div class="reward-bar" id="rewardBar"></div>
+            <div class="title" id="pageTitle" style="display:none">汉字小精灵</div>
+        </div>
         <div class="header-actions">
             <button class="read-mode-btn" id="readModeBtn" onclick="toggleReadMode()">点读模式</button>
+            <button class="test-btn" id="manualTestBtn" onclick="startManualTest()">测试</button>
+            <button class="test-return-btn" id="testReturnBtn" onclick="closeTestOverlay()">返回</button>
         </div>
     </div>
 
     <div class="page active" id="page-home"></div>
-
     <div class="page" id="page-menu">
         <div class="big-char" id="menu-char" onclick="playWordVoice()">天</div>
         <div class="pinyin-text" id="menu-pinyin">tiān</div>
@@ -189,17 +151,10 @@
         <button class="menu-btn memory" onclick="openMemoryPage()">🧠 记忆书写</button>
         <button class="menu-btn quiz" onclick="openQuizPage()">🧩 听音辨字</button>
     </div>
-
     <div class="page" id="page-write">
         <div class="grid-container">
-            <div>
-                <div class="tianzige" id="grid-left"></div>
-                <div class="grid-label">示范（逐笔循环）</div>
-            </div>
-            <div>
-                <div class="tianzige" id="grid-right"></div>
-                <div class="grid-label">跟写</div>
-            </div>
+            <div><div class="tianzige" id="grid-left"></div><div class="grid-label">示范（逐笔循环）</div></div>
+            <div><div class="tianzige" id="grid-right"></div><div class="grid-label">跟写</div></div>
         </div>
         <div class="quiz-status" id="writeStatus"></div>
         <div class="action-bar">
@@ -207,7 +162,6 @@
             <button class="small-btn primary" id="writeNextBtn" onclick="openMemoryPage()">下一步：记忆书写 ▶</button>
         </div>
     </div>
-
     <div class="page" id="page-memory">
         <div class="memory-container">
             <div class="tianzige" id="grid-memory"></div>
@@ -222,7 +176,6 @@
             </div>
         </div>
     </div>
-
     <div class="page" id="page-quiz">
         <button class="audio-btn" onclick="playWordVoice()">🔊</button>
         <div class="quiz-status" id="quizStatus"></div>
@@ -233,696 +186,418 @@
         </div>
     </div>
 
+    <div class="test-overlay" id="testOverlay">
+        <div class="test-panel">
+            <div class="test-progress" id="testProgress"></div>
+            <div id="testQuestionArea">
+                <button class="test-audio" onclick="playTestVoice()">🔊</button>
+                <div class="test-status" id="testStatus"></div>
+                <div class="test-options" id="testOptions"></div>
+            </div>
+            <div class="test-result" id="testResult" style="display:none"></div>
+            <div class="test-actions" id="testActions" style="display:none">
+                <button class="test-close-btn" onclick="closeTestOverlay()">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="claim-modal" id="claimModal">
+        <div class="claim-card">
+            <div class="claim-star">⭐</div>
+            <h3>全部答对！</h3>
+            <p>恭喜你，可以领取 1 颗星星</p>
+            <button onclick="claimReward()">领取奖励</button>
+        </div>
+    </div>
 
     <script>
-        const rawChars = "一二三四五六七八九十百千万个半天 地人日月水火山石田土口耳目手足 上下大小中来去坐站走看见听说飞 爸妈爷奶哥弟姐妹我你他她们 云雨风花草树叶鸟虫鱼羊牛马兔 白黑红黄绿青蓝方圆长短高矮 不了的是在和与也都又很最 站坐日月水火山石田禾对云雨风花鸟虫草 家车走秋气树叶片飞会船两亮思床光低故乡色 头里可东西见白的又和竹牙马用几只石多出见 回对妈奶白皮又仔细话把拉呢吗吧加文次找平 办让包钟丁元洗共已经坐要连百还舌点块非常 往瓜进空放安静父身体拍打跑足声音才亮光阳 江南可采莲鱼间东西北南前后左右里外中间 早晚午夜春夏秋冬今明年月日时分秒 霜吹落降飘游池姓李张古吴王清晴眼睛保护事情 请让病相遇喜欢怕言互雷电阵冰冻村叫乡亲战士 想念告诉北京广场非常壮观接觉再做各种梦伙伴 这太阳道送忙尝甜温暖应该岁声音知道帮助得到 爷节姐吹花生字左右红绿时动万复苏柳枝舞歌唱 冰雪化泉水百花齐放百鸟争鸣万里无云 姓氏中国有很多赵钱孙周吴郑王李张孔曹严华 安全玩耍爬山踢球跳绳跑步锻炼身体健康 认真学习专心听讲举手发言完成作业 塘脑袋灰教捕迎阿姨龟披鼓晒极傍越滴溪奔洋坏 淹没冲毁屋猜植如旅备纷刺底炸离察识粗得滩艘 军舰帆稻园孔翠队铜号梧桐掌枫松柏装桦耐守疆 银杉化桂世界雀锦雄鹰翔雁深猛灵孔雀舞 宜实色华谷金尽层丰壮苹劳收季吹肥农忙归戴 湖莲穷荷绝含岭吴雷乌黑压垂户迎扑指针帮助导 永碰特积宇宙杯失板客易浴室扇慢遇兔安根痛最 莺拂堤柳醉咏妆丝绦裁剪脱袄寻羞姑遮掩探嫩符 解触杜鹃邮递裹寄局堆破漏懊丧猬绚籽礼邓坛龄 格握致勃挖选茁移挥填扶亭咨询剧管理宝塔餐厅 曾蒙泞顺踏劝丢告筋疲图课摆座交哈页抢嘻愿意 麦该伯刻突掉湖莲穷荷绝含岭吴雷乌黑压垂户迎 扑指针帮助导永碰特积宇宙杯失板客易浴室扇慢 遇兔安根痛最店决定商夫终完换期蛙卖搬倒泉破 应该花丛伯刻苦突然掉头湖水莲无穷荷叶绝对 晨绒球汉艳服装扮读静停粗影落荒笛舞狂寒径斜 霜赠刘盖菊残君橙橘傲淡犹豫盒颜料票飘争仙浓 抹嫩绿丝剪童归村居醉散杨柳拂堤塔餐厅管理宝 咨询剧层丰壮苹劳收季肥农忙谷金尽宜实色华";
+        // 前100字保留原题库；后接一二年级识字表补全（已去重）
+        const rawChars = "一二三四五六七八九十百千万个半天地人日月水火山石田土口耳目手足上下大小中来去坐站走看见听说飞爸妈爷奶哥弟姐妹我你他她们云雨风花草树叶鸟虫鱼羊牛马兔白黑红黄绿青蓝方圆长短高矮不了的是在和与也都又很最禾对棋鸡词语句子桌纸文数学音乐妹皮小桥台雪儿草家车路灯秋气片会船两头里闪星江南可采莲东西北尖春青蛙夏弯就冬男女开关正反远色近无声还多少只猫边鸭苹果杏桃书包尺作业本笔刀课早校明力尘从众双木林森条心升国旗歌起么美丽立晚睡昨今影前后狗左右它好朋友比尾巴谁把伞公写点问半自门衣全回工厂入姓氏李张古吴赵钱孙周王官清晴眼睛保护害事情请让病相遇喜欢怕言互令动纯净阴雷电阵冰冻夹吃忘井村叫毛主席乡亲战士想念告诉北京广座场非常壮观玩许思床疑举望低胆敢勇讲窗乱拉样笑再睡觉端粽节总煮盼米枣甜分鲜肉册支视部机裤被物捉迷藏造蚂蚁运食粮房结网严寒酷暑暖晨细朝霞夕杨香操拔拍跑踢玲真闹丢沙身体之初相近习远教道专幼玉知义饭饱茶泡轻穿袍鞭炮诗首偷浮萍泉惜照柔荷露角浪迈悄泪次给壳拿镜照千裙眉鼻嘴脖臂肚腿脚蜻蜓蚂蜘蛛网甩赶房傻转卫巾擦刷皂澡梳盆哪宽顶孩跳变极傍海洋作坏给带法如公娃毛更知识处园群队旗铜号领巾桐枫松柏棉杉化桂写丛深朋友季吹肥农事忙归戴辛苦称柱底杆秤做岁然画幅评奖报另及拿并封信圆珠笔句电影哄先闭脸沉发窗沙依尽层照炉烟挂川直塘脑袋灰哇教捕迎阿姨龟披鼓晒越滴溪奔洋淹没冲毁屋猜植旅备纷刺底炸离察识粗得滩艘军舰帆稻园孔翠装桦耐守疆银世界雀锦雄鹰翔雁猛灵休蝴蝶麦苗桑场谷粒虽员议论重砍线止量详催叭脏懒糟肯削锅朝刮胡修冷肩团完期结束紧润等吸楼欲穷瀑布闻名景区省部秀尤其巨位著形潭湾湖绕茂盛围岛纱童沟葡萄紫狐狸笨酸沿答渴喝际堵缝莺拂堤柳醉咏妆丝绦裁剪脱袄寻羞姑遮掩探嫩符解触杜鹃邮递裹寄局堆破漏懊丧猬绚籽礼邓坛龄格握致勃挖选茁移挥填扶亭咨询剧管理宝塔餐厅曾蒙泞顺踏荆棘瓣莹觅需献糕特嘛买粉糖蔗汁菜熬算销劳确应郊泛波纹葱软毯异恋舍求株拾骑跨程魔术建筑演州涌峰隔峡与陆谊浓齐奋传统宵祭舟艾堂乞巧郎饼赏贝珍饰品随易损财赚赔购菠煎腐煮爆炖蘑菇饺炸酱粥津溜辣乎彩梦森拉结般精灵枫鹊窝渡母姨懂堡插凶狠补充攻商量驾轰周围药则亡牢诗村碧绿剪冲寻姑娘吐荡杏鲜邮递员原叔堆邓植格引注满休息锋冒留弯背洒温暖能味具甘劳匹波纹像景恋舍华岛各民族贴街敬转团热闹贝壳甲骨币购烧茄烤鸡蛋炒饭森林苹果伞弟便游戏合死记";
 
         const charList = [...new Set(rawChars.split("").filter(c => c.trim() !== ""))];
-        
-        let currentIndex = -1;
-        let writerLeft = null;
-        let writerRight = null;
-        let writerMemory = null;
-        let leftLoopTimer = null;
-        let leftLoopToken = 0;
-        let currentWriteStroke = 0;
-        let writeMissCount = 0;
-        let memoryMissCount = 0;
-        let quizAnswered = false;
-        // 只有三阶段全部完成后才写入今日完成记录；旧版 visitedChars 不再作为完成依据。
-        let isReadMode = false;
-        let writeCompleted = false;
-        let memoryCompleted = false;
 
-        let isDrawingRight = false;
-        let writeQuizOptions = null;
-        let memoryQuizOptions = null;
+        let currentIndex = -1, writerLeft = null, writerRight = null, writerMemory = null;
+        let leftLoopTimer = null, leftLoopToken = 0, currentWriteStroke = 0;
+        let writeMissCount = 0, memoryMissCount = 0, quizAnswered = false;
+        let isReadMode = false, writeCompleted = false, memoryCompleted = false;
+        let isDrawingRight = false, writeQuizOptions = null, memoryQuizOptions = null;
+        let isLeftAnimating = false, rightAllDone = false, leftTotalStrokes = 0;
 
-        // 新增：控制左侧示范与右侧完成同步，避免动画被中途打断导致残缺
-        let isLeftAnimating = false;
-        let rightAllDone = false;
-        let leftTotalStrokes = 0;
-
-        // 发音校对：地固定使用“大地的地”（dì，第四声）；的示范词条固定为“你的的的”。避免改成轻声或调换语序。
         const customWords = {
-            "一": "一二的一", "二": "二月的二", "三": "三角的三", "四": "四方的四", "五": "五星的五", "六": "六月的六", "七": "七彩的七", "八": "八方的八", "九": "九月的九", "十": "十分的十", "百": "一百的百", "千": "一千的千", "万": "一万的万", "个": "一个的个", "半": "一半的半",
-            "天": "天空的天", "地": "大地的地", "人": "大人的人", "日": "日出的日", "月": "月亮的月", "水": "喝水的水", "火": "大火的火", "山": "高山的山", "石": "石头的石", "田": "农田的田", "土": "泥土的土", "口": "口水的口", "耳": "耳朵的耳", "目": "目光的目", "手": "手指的手", "足": "足球的足",
-            "上": "上面的上", "下": "下面的下", "大": "大小的大", "小": "大小的小", "中": "中间的中", "来": "过来的来", "去": "出去的去", "坐": "坐下的坐", "站": "站立的站", "走": "走路的走", "看": "看见的看", "见": "看见的见", "听": "听话的听", "说": "说话的说", "飞": "飞翔的飞",
-            "爸": "爸爸的爸", "妈": "妈妈的妈", "爷": "爷爷的爷", "奶": "奶奶的奶", "哥": "哥哥的哥", "弟": "弟弟的弟", "姐": "姐姐的姐", "妹": "妹妹的妹", "我": "我们的我", "你": "你们的你", "他": "他们的他", "她": "她们的她", "们": "我们的们",
-            "云": "白云的云", "雨": "下雨的雨", "风": "大风的风", "花": "开花的花", "草": "小草的草", "树": "大树的树", "叶": "树叶的叶", "鸟": "小鸟的鸟", "虫": "虫子的虫", "鱼": "金鱼的鱼", "羊": "山羊的羊", "牛": "老牛的牛", "马": "小马的马", "兔": "兔子的兔",
-            "白": "白色的白", "黑": "黑色的黑", "红": "红色的红", "黄": "黄色的黄", "绿": "绿色的绿", "青": "青草的青", "蓝": "蓝色的蓝", "方": "方圆的方", "圆": "圆圈的圆", "长": "长短的长", "短": "长短的短", "高": "高矮的高", "矮": "高矮的矮",
-            "不": "不是的不", "了": "好了的了", "的": "你的的的", "是": "是不是的是", "有": "有没有的有", "在": "不在的在", "和": "和好的和", "与": "参与的与", "也": "也是的也", "都": "都是的都", "又": "又是的又", "很": "很好的很", "最": "最好的最",
-            "禾": "禾苗的禾", "对": "对面的对", "家": "大家的家", "车": "汽车的车", "秋": "秋天的秋", "气": "天气的气", "片": "一片的片", "会": "开会的会", "船": "小船的船", "两": "两个的两", "亮": "明亮的亮", "思": "思想的思", "床": "木床的床", "光": "月光的光", "低": "低头的低", "故": "故乡的故", "乡": "家乡的乡", "色": "颜色的色",
-            "头": "石头的头", "里": "里面的里", "可": "可以的可", "东": "东西的东", "西": "东西的西", "竹": "竹子的竹", "牙": "牙齿的牙", "用": "有用的用", "几": "几个的几", "只": "一只的只", "多": "多少的多", "出": "出来的出", "回": "回来的回", "皮": "皮球的皮", "仔": "仔细的仔", "细": "细心的细", "话": "说话的话", "把": "一把的把", "拉": "拉手的拉", "呢": "你呢的呢", "吗": "好吗的吗", "吧": "好吧的吧", "加": "加法的加", "文": "语文的文", "次": "一次的次", "找": "寻找的找", "平": "平安的平",
-            "办": "办法的办", "让": "让开的让", "包": "书包的包", "钟": "时钟的钟", "丁": "丁香的丁", "元": "一元的元", "洗": "洗手的洗", "共": "一共的共", "已": "已经的已", "经": "经过的经", "要": "要求的要", "连": "连线的连", "还": "还有的还", "舌": "舌头的舌", "点": "点头的点", "块": "一块的块", "非": "非常的非", "常": "经常的常",
-            "往": "往前的往", "瓜": "西瓜的瓜", "进": "进去的进", "空": "天空的空", "放": "放下的放", "安": "安全的安", "静": "安静的静", "父": "父亲的父", "身": "身体的身", "体": "身体的体", "拍": "拍手的拍", "打": "打鼓的打", "跑": "跑步的跑", "声": "声音的声", "音": "音乐的音", "才": "刚才的才", "阳": "太阳的阳",
-            "江": "江水的江", "南": "南方的南", "采": "采花的采", "莲": "莲花的莲", "间": "中间的间", "北": "北方的北", "前": "前面的前", "后": "后面的后", "左": "左边的左", "右": "右边的右", "外": "外面的外", "早": "早上的早", "晚": "晚上的晚", "午": "中午的午", "夜": "夜晚的夜", "春": "春天的春", "夏": "夏天的夏", "冬": "冬天的冬", "今": "今天的今", "明": "明天的明", "年": "今年的年", "时": "时间的时", "分": "分钟的分", "秒": "秒表的秒",
-            "霜": "冰霜的霜", "吹": "吹气的吹", "落": "落叶的落", "降": "降落的降", "飘": "飘荡的飘", "游": "游泳的游", "池": "水池的池", "姓": "百姓的姓", "李": "李子的李", "张": "一张的张", "古": "古代的古", "吴": "东吴的吴", "王": "大王的王", "清": "清水的清", "晴": "晴天的晴", "眼": "眼睛的眼", "睛": "眼睛的睛", "保": "保护的保", "护": "爱护的护", "事": "事情的事", "情": "心情的情", "请": "请求的请", "病": "生病的病", "相": "相信的相", "遇": "遇到的遇", "喜": "喜欢的喜", "欢": "欢乐的欢", "怕": "害怕的怕", "言": "语言的言", "互": "互相的互", "雷": "打雷的雷", "电": "闪电的电", "阵": "一阵的阵", "冰": "冰块的冰", "冻": "冰冻的冻", "村": "村庄的村", "叫": "叫声的叫", "亲": "亲人的亲", "战": "战斗的战", "士": "战士的士",
-            "想": "想念的想", "念": "想念的念", "告": "告诉的告", "诉": "告诉的诉", "京": "北京的京", "广": "广场的广", "场": "广场的场", "壮": "壮观的壮", "观": "观看的观", "接": "接住的接", "觉": "睡觉的觉", "再": "再见的再", "做": "做事的做", "各": "各种的各", "种": "种树的种", "梦": "做梦的梦", "伙": "伙伴的伙", "伴": "伙伴的伴", "这": "这里的这", "太": "太阳的太", "道": "道路的道", "送": "送给的送", "忙": "帮忙的忙", "尝": "品尝的尝", "甜": "甜甜的甜", "温": "温暖的温", "暖": "温暖的暖", "应": "应该的应", "该": "应该的该", "岁": "岁月的岁", "知": "知道的知", "帮": "帮忙的帮", "助": "帮助的助", "得": "得到的得", "到": "到了的到",
-            "节": "节日的节", "生": "生长的生", "字": "生字的字", "动": "运动的动", "复": "复习的复", "苏": "苏醒的苏", "柳": "柳树的柳", "枝": "树枝的枝", "舞": "跳舞的舞", "歌": "唱歌的歌", "唱": "唱歌的唱", "雪": "下雪的雪", "化": "变化的化", "泉": "泉水的泉", "齐": "整齐的齐", "争": "争气的争", "鸣": "鸣叫的鸣", "无": "无边的无", "氏": "姓氏的氏", "国": "国家的国", "赵": "赵钱的赵", "钱": "钱币的钱", "孙": "子孙的孙", "周": "周围的周", "郑": "郑国的郑", "孔": "孔雀的孔", "曹": "曹国的曹", "严": "严格的严", "华": "中华的华", "全": "全部的全", "玩": "玩耍的玩", "耍": "玩耍的耍", "爬": "爬山的爬", "踢": "踢球的踢", "球": "皮球的球", "跳": "跳绳的跳", "绳": "绳子的绳", "步": "脚步的步", "锻": "锻炼的锻", "炼": "炼钢的炼", "健": "健康的健", "康": "健康的康", "认": "认真的认", "真": "认真的真", "学": "学习的学", "习": "习惯的习", "专": "专心的专", "心": "专心的心", "讲": "讲话的讲", "举": "举手的举", "发": "发言的发", "完": "完成的完", "成": "成功的成", "作": "作业的作", "业": "毕业的业",
-            "塘": "池塘的塘", "脑": "脑袋的脑", "袋": "口袋的袋", "灰": "灰色的灰", "教": "教室的教", "捕": "捕捉的捕", "迎": "欢迎的迎", "阿": "阿姨的阿", "姨": "阿姨的姨", "龟": "乌龟的龟", "披": "披风的披", "鼓": "打鼓的鼓", "晒": "晒太阳的晒", "极": "极好的极", "傍": "傍晚的傍", "越": "越来越的越", "滴": "水滴的滴", "溪": "小溪的溪", "奔": "奔跑的奔", "洋": "海洋的洋", "坏": "坏人的坏", "淹": "淹没的淹", "没": "没有的没", "冲": "冲出去的冲", "毁": "毁灭的毁", "屋": "屋子的屋", "猜": "猜谜的猜", "植": "植物的植", "如": "如果的如", "旅": "旅行的旅", "备": "准备的备", "纷": "纷纷的纷", "刺": "刺猬的刺", "底": "底下的底", "炸": "炸开的炸", "离": "离开的离", "察": "观察的察", "识": "知识的识", "粗": "粗细的粗", "滩": "沙滩的滩", "艘": "一艘的艘", "军": "军队的军", "舰": "军舰的舰", "帆": "帆船的帆", "稻": "水稻的稻", "园": "花园的园", "翠": "翠绿的翠", "队": "队伍的队", "铜": "铜号的铜", "号": "号角的号", "梧": "梧桐的梧", "桐": "梧桐的桐", "掌": "手掌的掌", "枫": "枫树的枫", "松": "松树的松", "柏": "柏树的柏", "装": "装扮的装", "桦": "白桦的桦", "耐": "耐寒的耐", "守": "守卫的守", "疆": "边疆的疆", "银": "银色的银", "杉": "银杉的杉", "桂": "桂花的桂", "世": "世界的世", "界": "世界的界", "雀": "孔雀的雀", "锦": "锦鸡的锦", "雄": "雄鹰的雄", "鹰": "老鹰的鹰", "翔": "飞翔的翔", "雁": "大雁的雁", "深": "深浅的深", "猛": "猛虎的猛", "灵": "灵巧的灵",
-            "宜": "适宜的宜", "实": "实在的实", "谷": "稻谷的谷", "金": "金色的金", "尽": "尽头的尽", "层": "楼层的层", "丰": "丰收的丰", "苹": "苹果的苹", "劳": "劳动的劳", "收": "收成的收", "季": "季节的季", "肥": "肥胖的肥", "农": "农民的农", "归": "回归的归", "戴": "戴帽的戴", "湖": "湖泊的湖", "穷": "贫穷的穷", "荷": "荷花的荷", "绝": "绝对的绝", "含": "包含的含", "岭": "山岭的岭", "乌": "乌黑的乌", "压": "压力的压", "垂": "下垂的垂", "户": "门户的户", "扑": "扑打的扑", "指": "手指的指", "针": "针线的针", "导": "向导的导", "永": "永远的永", "碰": "碰到的碰", "特": "特别的特", "积": "积累的积", "宇": "宇宙的宇", "宙": "宇宙的宙", "杯": "杯子的杯", "失": "失败的失", "板": "黑板的板", "客": "客人的客", "易": "容易的易", "浴": "洗浴的浴", "室": "教室的室", "扇": "扇子的扇", "慢": "快慢的慢", "根": "树根的根", "痛": "疼痛的痛", "店": "商店的店", "决": "决定的决", "定": "决定的定", "商": "商人的商", "夫": "农夫的夫", "终": "终于的终", "换": "换新的换", "期": "期末的期", "蛙": "青蛙的蛙", "卖": "买卖的卖", "搬": "搬家的搬", "倒": "倒水的倒",
-            "莺": "黄莺的莺", "拂": "吹拂的拂", "堤": "河堤的堤", "醉": "陶醉的醉", "咏": "歌咏的咏", "妆": "化妆的妆", "丝": "丝线的丝", "绦": "丝绦的绦", "裁": "裁剪的裁", "剪": "剪刀的剪", "脱": "脱下的脱", "袄": "棉袄的袄", "寻": "寻找的寻", "羞": "害羞的羞", "姑": "姑娘的姑", "遮": "遮住的遮", "掩": "掩盖的掩", "探": "探出的探", "嫩": "嫩绿的嫩", "符": "符号的符", "解": "解开的解", "触": "接触的触", "杜": "杜鹃的杜", "鹃": "杜鹃的鹃", "邮": "邮票的邮", "递": "传递的递", "裹": "包裹的裹", "寄": "寄信的寄", "局": "邮局的局", "堆": "一堆的堆", "破": "破洞的破", "漏": "漏水的漏", "懊": "懊恼的懊", "丧": "沮丧的丧", "猬": "刺猬的猬", "绚": "绚丽的绚", "籽": "瓜籽的籽", "礼": "礼物的礼", "邓": "邓爷爷的邓", "坛": "花坛的坛", "龄": "年龄的龄", "格": "格子的格", "握": "握手的握", "致": "一致的致", "勃": "勃勃生机的勃", "挖": "挖土的挖", "选": "选择的选", "茁": "茁壮的茁", "移": "移动的移", "挥": "挥手的挥", "填": "填土的填", "扶": "扶手的扶", "亭": "亭子的亭", "咨": "咨询的咨", "询": "询问的询", "剧": "剧场的剧", "管": "管理的管", "理": "道理的理", "宝": "宝贝的宝", "塔": "宝塔的塔", "餐": "餐厅的餐", "厅": "大厅的厅", "曾": "曾经的曾", "蒙": "蒙蒙细雨的蒙", "泞": "泥泞的泞", "顺": "顺利的顺", "踏": "踏步的踏", "劝": "劝说的劝", "丢": "丢掉的丢", "筋": "脑筋的筋", "疲": "疲劳的疲", "图": "图画的图", "课": "上课的课", "摆": "摆放的摆", "座": "座位的座", "交": "交朋友的交", "哈": "哈欠的哈", "页": "书页的页", "抢": "抢答的抢", "嘻": "笑嘻嘻的嘻", "愿": "愿望的愿", "意": "意思的意", "麦": "麦子的麦", "伯": "大伯的伯", "刻": "深刻的刻", "突": "突然的突", "掉": "掉下的掉", "丛": "草丛的丛", "苦": "刻苦的苦", "然": "突然的然", "晨": "早晨的晨", "绒": "绒毛的绒", "汉": "汉字的汉", "艳": "鲜艳的艳", "服": "衣服的服", "扮": "打扮的扮", "读": "读书的读", "停": "停下的停", "影": "影子的影", "荒": "荒凉的荒", "笛": "笛子的笛", "狂": "狂风的狂", "寒": "寒冷的寒", "径": "小径的径", "斜": "斜坡的斜", "赠": "赠送的赠", "刘": "姓刘的刘", "盖": "盖上的盖", "菊": "菊花的菊", "残": "残阳的残", "君": "君子的君", "橙": "橙子的橙", "橘": "橘子的橘", "傲": "骄傲的傲", "淡": "淡淡的淡", "犹": "犹豫的犹", "豫": "犹豫的豫", "盒": "盒子的盒", "颜": "颜色的颜", "料": "材料的料", "票": "车票的票", "仙": "仙人的仙", "浓": "浓淡的浓", "抹": "抹布的抹", "童": "童话的童", "居": "居住的居", "散": "散步的散", "杨": "杨树的杨"
+            "一":"一二的一","二":"二月的二","三":"三角的三","四":"四方的四","五":"五星的五","六":"六月的六","七":"七彩的七","八":"八方的八","九":"九月的九","十":"十分的十","百":"一百的百","千":"一千的千","万":"一万的万","个":"一个的个","半":"一半的半",
+            "天":"天空的天","地":"大地的地","人":"大人的人","日":"日出的日","月":"月亮的月","水":"喝水的水","火":"大火的火","山":"高山的山","石":"石头的石","田":"农田的田","土":"泥土的土","口":"口水的口","耳":"耳朵的耳","目":"目光的目","手":"手指的手","足":"足球的足",
+            "上":"上面的上","下":"下面的下","大":"大小的大","小":"大小的小","中":"中间的中","来":"过来的来","去":"出去的去","坐":"坐下的坐","站":"站立的站","走":"走路的走","看":"看见的看","见":"看见的见","听":"听话的听","说":"说话的说","飞":"飞翔的飞",
+            "爸":"爸爸的爸","妈":"妈妈的妈","爷":"爷爷的爷","奶":"奶奶的奶","哥":"哥哥的哥","弟":"弟弟的弟","姐":"姐姐的姐","妹":"妹妹的妹","我":"我们的我","你":"你们的你","他":"他们的他","她":"她们的她","们":"我们的们",
+            "云":"白云的云","雨":"下雨的雨","风":"大风的风","花":"开花的花","草":"小草的草","树":"大树的树","叶":"树叶的叶","鸟":"小鸟的鸟","虫":"虫子的虫","鱼":"金鱼的鱼","羊":"山羊的羊","牛":"老牛的牛","马":"小马的马","兔":"兔子的兔",
+            "白":"白色的白","黑":"黑色的黑","红":"红色的红","黄":"黄色的黄","绿":"绿色的绿","青":"青草的青","蓝":"蓝色的蓝","方":"方圆的方","圆":"圆圈的圆","长":"长短的长","短":"长短的短","高":"高矮的高","矮":"高矮的矮",
+            "不":"不是的不","了":"好了的了","的":"你的的的","是":"是不是的是","有":"有没有的有","在":"不在的在","和":"和好的和","与":"参与的与","也":"也是的也","都":"都是的都","又":"又是的又","很":"很好的很","最":"最好的最","禾":"禾苗的禾","对":"对面的对",
+            "棋":"下棋的棋","鸡":"小鸡的鸡","词":"词语的词","语":"语文的语","句":"句子的句","子":"孩子的子","桌":"桌子的桌","纸":"纸张的纸","文":"文字的文","数":"数学的数","学":"学习的学","音":"声音的音","乐":"音乐的乐",
+            "皮":"皮肤的皮","桥":"小桥的桥","台":"站台的台","雪":"下雪的雪","儿":"儿子的儿","家":"大家的家","车":"汽车的车","路":"马路的路","灯":"电灯的灯","秋":"秋天的秋","气":"空气的气","片":"一片的片","会":"开会的会","船":"小船的船","两":"两个的两","头":"头顶的头","里":"里面的里",
+            "闪":"闪电的闪","星":"星星的星","江":"江水的江","南":"南方的南","可":"可以的可","采":"采花的采","莲":"莲花的莲","东":"东方的东","西":"西方的西","北":"北方的北","尖":"笔尖的尖","春":"春天的春","蛙":"青蛙的蛙","夏":"夏天的夏","弯":"弯曲的弯","就":"就是的就","冬":"冬天的冬",
+            "男":"男生的男","女":"女生的女","开":"打开的开","关":"关闭的关","正":"正直的正","反":"反面的反","远":"远方的远","色":"颜色的色","近":"近处的近","无":"没有的无","声":"声音的声","还":"还有的还","多":"多少的多","少":"多少的少","只":"一只的只","猫":"小猫的猫","边":"旁边的边","鸭":"鸭子的鸭",
+            "苹":"苹果的苹","果":"水果的果","杏":"杏子的杏","桃":"桃子的桃","书":"书本的书","包":"书包的包","尺":"尺子的尺","作":"作业的作","业":"作业的业","本":"本子的本","笔":"铅笔的笔","刀":"小刀的刀","课":"上课的课","早":"早上的早","校":"学校的校",
+            "明":"明天的明","力":"力量的力","尘":"灰尘的尘","从":"从来的从","众":"众人的众","双":"一双的双","木":"木头的木","林":"树林的林","森":"森林的森","条":"一条的条","心":"心情的心","升":"升起的升","国":"国家的国","旗":"国旗的旗","歌":"唱歌的歌","起":"起床的起","么":"什么的么","美":"美丽的美","丽":"美丽的丽","立":"站立的立",
+            "晚":"晚上的晚","睡":"睡觉的睡","昨":"昨天的昨","今":"今天的今","影":"影子的影","前":"前面的前","后":"后面的后","狗":"小狗的狗","左":"左边的左","右":"右边的右","它":"它们的它","好":"好人的好","朋":"朋友的朋","友":"朋友的友","比":"比较的比","尾":"尾巴的尾","巴":"尾巴的巴","谁":"是谁的谁","把":"一把的把","伞":"雨伞的伞","公":"公平的公","写":"写字的写","点":"点头的点",
+            "问":"问题的问","自":"自己的自","门":"大门的门","衣":"衣服的衣","全":"全部的全","回":"回来的回","工":"工作的工","厂":"工厂的厂","入":"进入的入",
+            "姓":"姓名的姓","氏":"姓氏的氏","李":"李子的李","张":"一张的张","古":"古代的古","吴":"姓吴的吴","赵":"姓赵的赵","钱":"金钱的钱","孙":"孙子的孙","周":"周围的周","王":"大王的王","官":"官员的官",
+            "清":"清水的清","晴":"晴天的晴","眼":"眼睛的眼","睛":"眼睛的睛","保":"保护的保","护":"保护的护","害":"伤害的害","事":"事情的事","情":"事情的情","请":"请求的请","让":"让开的让","病":"生病的病","相":"相信的相","遇":"遇到的遇","喜":"喜欢的喜","欢":"喜欢的欢","怕":"害怕的怕","言":"语言的言","互":"互相的互","令":"命令的令","动":"运动的动","纯":"纯净的纯","净":"干净的净",
+            "阴":"阴天的阴","雷":"打雷的雷","电":"电话的电","阵":"一阵的阵","冰":"冰块的冰","冻":"冰冻的冻","夹":"夹子的夹","吃":"吃饭的吃","忘":"忘记的忘","井":"水井的井","村":"村庄的村","叫":"叫声的叫","毛":"毛毛的毛","主":"主人的主","席":"主席的席","乡":"家乡的乡","亲":"亲人的亲","战":"战斗的战","士":"士兵",
+            "想":"想法的想","念":"念书的念","告":"告诉的告","诉":"告诉的诉","京":"北京的京","广":"广大的广","座":"座位的座","场":"操场的场","非":"非常的非","常":"经常的常","壮":"强壮的壮","观":"观看的观","玩":"玩耍的玩","许":"许多的许","思":"思考的思","床":"床铺的床","疑":"怀疑的疑","举":"举手的举","望":"盼望的望","低":"低头的低","胆":"胆子的胆","敢":"勇敢的敢","勇":"勇敢的勇","讲":"讲话的讲","窗":"窗户的窗","乱":"乱糟糟的乱","拉":"拉开的拉","样":"样子的样","笑":"笑容的笑","再":"再见的再","觉":"睡觉的觉",
+            "端":"端正的端","粽":"粽子的粽","节":"节日的节","总":"总共的总","煮":"煮饭的煮","盼":"盼望的盼","米":"大米的米","枣":"红枣的枣","甜":"甜蜜的甜","分":"分开的分","鲜":"新鲜的鲜","肉":"猪肉的肉","册":"书册的册","支":"一支的支","视":"电视的视","部":"部分的部","机":"机器的机","裤":"裤子的裤","被":"被子的被","物":"物品的物",
+            "捉":"捉住的捉","迷":"迷路的迷","藏":"捉迷藏的藏","造":"制造的造","蚂":"蚂蚁的蚂","蚁":"蚂蚁的蚁","运":"运动的运","食":"食物的食","粮":"粮食的粮","房":"房子的房","结":"结束的结","网":"鱼网的网","严":"严格的严","寒":"寒冷的寒","酷":"严寒酷暑的酷","暑":"暑假的暑","暖":"温暖的暖","晨":"早晨的晨","细":"细心的细","朝":"朝阳的朝","霞":"晚霞的霞","夕":"夕阳的夕","杨":"杨树的杨",
+            "桌":"桌子的桌","书":"书本的书","包":"书包的包","本":"本子的本","笔":"铅笔的笔","刀":"小刀的刀","课":"上课的课","校":"学校的校","友":"朋友的友","朋":"朋友的朋",
+"柳":"柳树的柳",
+"吐":"吐气的吐",
+"荡":"荡秋千的荡",
+"碧":"碧绿的碧",
+"绿":"绿色的绿",
+"剪":"剪刀的剪",
+"冲":"冲出去的冲",
+"寻":"寻找的寻",
+"姑":"姑娘的姑",
+"娘":"姑娘的娘",
+"杏":"杏子的杏",
+"鲜":"新鲜的鲜",
+"邮":"邮票的邮",
+"递":"传递的递",
+"员":"人员的员",
+"原":"原来的原",
+"叔":"叔叔的叔",
+"堆":"一堆的堆",
+"邓":"姓邓的邓",
+"植":"植物的植",
+"格":"格子的格",
+"引":"引导的引",
+"注":"注意的注",
+"满":"满满的满",
+"休":"休息的休",
+"息":"休息的息",
+"锋":"锋利的锋",
+"冒":"冒险的冒",
+"留":"留下的留",
+"背":"背包的背",
+"洒":"洒水的洒",
+"温":"温暖的温",
+"暖":"温暖的暖",
+"能":"能够的能",
+"味":"味道的味",
+"具":"工具的具",
+"甘":"甘甜的甘",
+"劳":"劳动的劳",
+"匹":"一匹的匹",
+"波":"波浪的波",
+"纹":"花纹的纹",
+"像":"好像的像",
+"景":"风景的景",
+"恋":"留恋的恋",
+"舍":"舍不得的舍",
+"华":"中华的华",
+"岛":"岛屿的岛",
+"各":"各种的各",
+"民":"人民的民",
+"族":"民族的族",
+"贴":"粘贴的贴",
+"街":"街道的街",
+"敬":"尊敬的敬",
+"转":"转动的转",
+"团":"团结的团",
+"热":"热热闹闹的热",
+"闹":"热闹的闹",
+"贝":"贝壳的贝",
+"壳":"贝壳的壳",
+"甲":"盔甲的甲",
+"骨":"骨头的骨",
+"币":"货币的币",
+"购":"购买的购",
+"烧":"烧火的烧",
+"茄":"茄子的茄",
+"烤":"烤鸭的烤",
+"蛋":"鸡蛋的蛋",
+"炒":"炒菜的炒",
+"饭":"吃饭的饭",
+"便":"方便的便",
+"游":"游戏的游",
+"戏":"游戏的戏",
+"合":"合适的合",
+"死":"死亡的死",
+"记":"记住的记",
+"诗":"诗歌的诗",
+"村":"村庄的村",
+"碧":"碧绿的碧",
+"森":"森林的森",
+"林":"树林的林"
         };
 
-        function getPinyinWithTone(char) {
-            return pinyinPro.pinyin(char, { toneType: 'symbol' });
-        }
-
-        function getWordHint(char) {
-            if (customWords[char]) {
-                // “的”的提示语本身已包含目标字，不再重复添加前缀。
-                if (char === '的') return customWords[char];
-                return char + "，" + customWords[char];
+        function getPinyinWithTone(char){ return pinyinPro.pinyin(char,{toneType:'symbol'}); }
+        function getWordHint(char){
+            if(customWords[char]){
+                if(char==='的') return customWords[char];
+                return char+"，"+customWords[char];
             }
-            return char + "，" + getPinyinWithTone(char);
+            return char+"，"+getPinyinWithTone(char);
         }
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-        }
-
-        function getTodayStudyData() {
-            const today = getTodayStr();
-            // 这里只重置“今日完成计数”，不会动独立保存的永久学习记录 learnedChars。
-            // 首次升级时清空旧版“进入菜单即计数”的数据，之后按新规则累计。
-            if (localStorage.getItem('studyCompletionLogicVersion') !== '2') {
-                localStorage.setItem('todayStudyData', JSON.stringify({ date: today, chars: [] }));
-                localStorage.setItem('studyCompletionLogicVersion', '2');
+        function getTodayStr(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+        function getTodayStudyData(){
+            const today=getTodayStr();
+            if(localStorage.getItem('studyCompletionLogicVersion')!=='2'){
+                localStorage.setItem('todayStudyData',JSON.stringify({date:today,chars:[]}));
+                localStorage.setItem('studyCompletionLogicVersion','2');
             }
-            let data;
-            try { data = JSON.parse(localStorage.getItem('todayStudyData') || 'null'); } catch (e) { data = null; }
-            if (!data || data.date !== today || !Array.isArray(data.chars)) {
-                data = { date: today, chars: [] };
-                localStorage.setItem('todayStudyData', JSON.stringify(data));
-            }
-            data.chars = [...new Set(data.chars)];
-            return data;
+            let data; try{data=JSON.parse(localStorage.getItem('todayStudyData')||'null');}catch(e){data=null;}
+            if(!data||data.date!==today||!Array.isArray(data.chars)){ data={date:today,chars:[]}; localStorage.setItem('todayStudyData',JSON.stringify(data)); }
+            data.chars=[...new Set(data.chars)]; return data;
         }
-
-        // 永久学习记录：跨天保留，专门决定汉字是否显示为蓝色。
-        // 首次升级时，把旧版蓝色记录 visitedChars 和已有的完成记录迁移进来，避免丢失此前学过的字。
-        function getLearnedChars() {
-            let learned;
-            try { learned = JSON.parse(localStorage.getItem('learnedChars') || 'null'); } catch (e) { learned = null; }
-
-            if (!Array.isArray(learned)) {
-                let oldVisited = [];
-                let oldToday = null;
-                try { oldVisited = JSON.parse(localStorage.getItem('visitedChars') || '[]'); } catch (e) {}
-                try { oldToday = JSON.parse(localStorage.getItem('todayStudyData') || 'null'); } catch (e) {}
-                learned = [
-                    ...(Array.isArray(oldVisited) ? oldVisited : []),
-                    ...(oldToday && Array.isArray(oldToday.chars) ? oldToday.chars : [])
-                ];
-                learned = [...new Set(learned.filter(char => typeof char === 'string' && char.length === 1))];
-                localStorage.setItem('learnedChars', JSON.stringify(learned));
+        function getLearnedChars(){
+            let learned; try{learned=JSON.parse(localStorage.getItem('learnedChars')||'null');}catch(e){learned=null;}
+            if(!Array.isArray(learned)){
+                let oldVisited=[],oldToday=null;
+                try{oldVisited=JSON.parse(localStorage.getItem('visitedChars')||'[]');}catch(e){}
+                try{oldToday=JSON.parse(localStorage.getItem('todayStudyData')||'null');}catch(e){}
+                learned=[...(Array.isArray(oldVisited)?oldVisited:[]),...(oldToday&&Array.isArray(oldToday.chars)?oldToday.chars:[])];
+                learned=[...new Set(learned.filter(c=>typeof c==='string'&&c.length===1))];
+                localStorage.setItem('learnedChars',JSON.stringify(learned));
             }
             return learned;
         }
-
-        function updateStudyCountBadge() {
-            const data = getTodayStudyData();
-            const badge = document.getElementById('studyCountBadge');
-            if (badge) badge.innerText = `共学习 ${getLearnedChars().length} 个 · 今日第 ${data.chars.length} 个`;
+        function updateStudyCountBadge(){
+            const data=getTodayStudyData();
+            const badge=document.getElementById('studyCountBadge');
+            if(badge) badge.innerText=`共学习 ${getLearnedChars().length} 个 · 今日第 ${data.chars.length} 个`;
         }
-
-        function isLearnedChar(char) {
-            return getLearnedChars().includes(char);
+        function completeCurrentChar(){
+            const char=charList[currentIndex]; if(!char) return;
+            const learned=getLearnedChars();
+            if(!learned.includes(char)){ learned.push(char); localStorage.setItem('learnedChars',JSON.stringify(learned)); }
+            const data=getTodayStudyData();
+            if(!data.chars.includes(char)){ data.chars.push(char); localStorage.setItem('todayStudyData',JSON.stringify(data)); }
+            updateStudyCountBadge(); initHome(); maybeStartAutoTest();
         }
-
-        function completeCurrentChar() {
-            const char = charList[currentIndex];
-            if (!char) return;
-
-            // 完成第三关后写入永久学习记录，因此第二天计数清零时，蓝色状态仍然保留。
-            const learned = getLearnedChars();
-            if (!learned.includes(char)) {
-                learned.push(char);
-                localStorage.setItem('learnedChars', JSON.stringify(learned));
-            }
-
-            // 今日计数仍按日期单独记录；同一个字当天只计一次。
-            const data = getTodayStudyData();
-            if (!data.chars.includes(char)) {
-                data.chars.push(char);
-                localStorage.setItem('todayStudyData', JSON.stringify(data));
-            }
-            updateStudyCountBadge();
-            initHome();
-        }
-
-        function initHome() {
-            const home = document.getElementById('page-home');
-            const learned = getLearnedChars();
-            home.innerHTML = '';
-            charList.forEach((char, index) => {
-                const div = document.createElement('div');
-                div.className = 'char-item' + (learned.includes(char) ? ' visited' : '');
-                div.innerText = char;
-                div.onclick = () => {
-                    if (isReadMode) {
-                        speak(getWordHint(char));
-                    } else {
-                        openMenu(index, char);
-                    }
-                };
+        function initHome(){
+            const home=document.getElementById('page-home'); const learned=getLearnedChars();
+            home.innerHTML='';
+            charList.forEach((char,index)=>{
+                const div=document.createElement('div');
+                div.className='char-item'+(learned.includes(char)?' visited':'');
+                div.innerText=char;
+                div.onclick=()=>{ if(isReadMode) speak(getWordHint(char)); else openMenu(index,char); };
                 home.appendChild(div);
             });
             updateStudyCountBadge();
         }
-
-        function toggleReadMode() {
-            isReadMode = !isReadMode;
-            const btn = document.getElementById('readModeBtn');
-            if (isReadMode) {
-                btn.classList.add('active');
-                btn.innerText = "退出点读";
-                speak("已开启点读模式");
-            } else {
-                btn.classList.remove('active');
-                btn.innerText = "点读模式";
-            }
+        function toggleReadMode(){
+            isReadMode=!isReadMode; const btn=document.getElementById('readModeBtn');
+            if(isReadMode){ btn.classList.add('active'); btn.innerText='退出点读'; speak('已开启点读模式'); }
+            else { btn.classList.remove('active'); btn.innerText='点读模式'; }
         }
-
-        function switchPage(pageId, title) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        function switchPage(pageId,title){
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
-            document.getElementById('pageTitle').innerText = title;
-            document.getElementById('backBtn').style.display = pageId === 'page-home' ? 'none' : 'block';
-            document.getElementById('readModeBtn').style.display = pageId === 'page-home' ? 'block' : 'none';
-        }
-
-        function openMenu(index, char) {
-            if (currentIndex !== index) {
-                writeCompleted = false;
-                memoryCompleted = false;
-            }
-            currentIndex = index;
-            updateStudyCountBadge();
-
-            document.getElementById('menu-char').innerText = char;
-            document.getElementById('menu-pinyin').innerText = getPinyinWithTone(char);
-            document.getElementById('menu-word').innerText = customWords[char] || (char + "，" + getPinyinWithTone(char));
-            switchPage('page-menu', '选择模式');
-            
-            speak(getWordHint(char));
-        }
-
-        function clearLeftTimer(invalidateAnimation = true) {
-            // 默认同时取消计时器和当前动画回调；仅清理等待中的计时器时，
-            // 传 false，避免把正在播放的示范动画回调一并作废。
-            if (invalidateAnimation) {
-                leftLoopToken++;
-            }
-            if (leftLoopTimer) {
-                clearTimeout(leftLoopTimer);
-                leftLoopTimer = null;
+            const titleEl=document.getElementById('pageTitle');
+            if(titleEl){ titleEl.innerText=title||''; titleEl.style.display='none'; }
+            document.getElementById('backBtn').style.display=pageId==='page-home'?'none':'block';
+            if(!document.getElementById('testOverlay').classList.contains('open')){
+                document.getElementById('readModeBtn').style.display=pageId==='page-home'?'block':'none';
+                document.getElementById('manualTestBtn').style.display=pageId==='page-home'?'block':'none';
+                document.getElementById('testReturnBtn').style.display='none';
             }
         }
-
-        function cleanupWriters() {
-            clearLeftTimer();
-            isDrawingRight = false;
-            writeQuizOptions = null;
-            memoryQuizOptions = null;
-            isLeftAnimating = false;
-            rightAllDone = false;
-            leftTotalStrokes = 0;
-
-            if (writerLeft) {
-                try { writerLeft.cancelQuiz(); } catch (e) {}
-                writerLeft = null;
-            }
-            if (writerRight) {
-                try { writerRight.cancelQuiz(); } catch (e) {}
-                writerRight = null;
-            }
-            if (writerMemory) {
-                try { writerMemory.cancelQuiz(); } catch (e) {}
-                writerMemory = null;
-            }
-            const gl = document.getElementById('grid-left');
-            const gr = document.getElementById('grid-right');
-            const gm = document.getElementById('grid-memory');
-            if (gl) gl.innerHTML = '';
-            if (gr) gr.innerHTML = '';
-            if (gm) gm.innerHTML = '';
+        function openMenu(index,char){
+            if(currentIndex!==index){ writeCompleted=false; memoryCompleted=false; }
+            currentIndex=index; updateStudyCountBadge();
+            document.getElementById('menu-char').innerText=char;
+            document.getElementById('menu-pinyin').innerText=getPinyinWithTone(char);
+            document.getElementById('menu-word').innerText=customWords[char]||(char+'，'+getPinyinWithTone(char));
+            switchPage('page-menu','选择模式'); speak(getWordHint(char));
         }
-
-        function goBack() {
-            const activePage = document.querySelector('.page.active');
-            const activeId = activePage ? activePage.id : '';
-            cleanupWriters();
-            initHome();
-            if (activeId === 'page-write' || activeId === 'page-memory' || activeId === 'page-quiz') {
-                openMenu(currentIndex, charList[currentIndex]);
-            } else {
-                switchPage('page-home', '汉字小精灵');
-            }
+        function clearLeftTimer(invalidateAnimation=true){ if(invalidateAnimation) leftLoopToken++; if(leftLoopTimer){ clearTimeout(leftLoopTimer); leftLoopTimer=null; } }
+        function cleanupWriters(){
+            clearLeftTimer(); isDrawingRight=false; writeQuizOptions=null; memoryQuizOptions=null; isLeftAnimating=false; rightAllDone=false; leftTotalStrokes=0;
+            if(writerLeft){ try{writerLeft.cancelQuiz();}catch(e){} writerLeft=null; }
+            if(writerRight){ try{writerRight.cancelQuiz();}catch(e){} writerRight=null; }
+            if(writerMemory){ try{writerMemory.cancelQuiz();}catch(e){} writerMemory=null; }
+            ['grid-left','grid-right','grid-memory'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
         }
-
-        function nextChar() {
-            openMenu((currentIndex + 1) % charList.length, charList[(currentIndex + 1) % charList.length]);
+        function goBack(){
+            const activePage=document.querySelector('.page.active'); const activeId=activePage?activePage.id:'';
+            cleanupWriters(); initHome();
+            if(activeId==='page-write'||activeId==='page-memory'||activeId==='page-quiz') openMenu(currentIndex,charList[currentIndex]);
+            else switchPage('page-home','汉字小精灵');
         }
+        function nextChar(){ openMenu((currentIndex+1)%charList.length,charList[(currentIndex+1)%charList.length]); }
 
-        // 仅保留 PC 端原有自然女声配音逻辑。
-        let availableChineseVoices = [];
-
-        function getChineseVoices() {
-            if (!('speechSynthesis' in window)) return [];
-            return window.speechSynthesis.getVoices().filter(v => /^zh([_-]|$)/i.test(v.lang || ''));
+        let availableChineseVoices=[];
+        function getChineseVoices(){ if(!('speechSynthesis' in window)) return []; return window.speechSynthesis.getVoices().filter(v=>/^zh([_-]|$)/i.test(v.lang||'')); }
+        function choosePCVoice(){
+            const voices=availableChineseVoices; if(!voices.length) return null;
+            return voices.find(v=>['ting-ting','tingting','xiaoxiao','xiaoyi','婷婷','晓晓','晓艺','女声','female'].some(h=>(v.name||'').toLowerCase().includes(h)))
+                || voices.find(v=>/^zh[-_]CN/i.test(v.lang||'')) || voices[0];
         }
-
-        function choosePCVoice() {
-            const voices = availableChineseVoices;
-            if (!voices.length) return null;
-            return voices.find(v =>
-                ['ting-ting', 'tingting', 'xiaoxiao', 'xiaoyi', '婷婷', '晓晓', '晓艺', '女声', 'female']
-                    .some(h => (v.name || '').toLowerCase().includes(h))
-            ) || voices.find(v => /^zh[-_]CN/i.test(v.lang || '')) || voices[0];
-        }
-
-        function speak(text) {
-            // 单字“地”用明确语义的“大地”朗读，固定读 dì（第四声）。
-            const speechText = String(text || '') === '地' ? '大地' : String(text || '');
-            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-                alert('当前设备或浏览器不支持语音朗读，请更换浏览器尝试。');
-                return;
-            }
-            availableChineseVoices = getChineseVoices();
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(speechText);
-            utterance.lang = 'zh-CN';
-            // 保持用户确认满意的 PC 原版语速、音调和声音优先级。
-            utterance.rate = 0.84;
-            utterance.pitch = 1.08;
-            const voice = choosePCVoice();
-            if (voice) {
-                utterance.voice = voice;
-                utterance.lang = voice.lang || 'zh-CN';
-            }
+        function speak(text){
+            const speechText=String(text||'')==='地'?'大地':String(text||'');
+            if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){ alert('当前设备或浏览器不支持语音朗读，请更换浏览器尝试。'); return; }
+            availableChineseVoices=getChineseVoices(); window.speechSynthesis.cancel();
+            const utterance=new SpeechSynthesisUtterance(speechText); utterance.lang='zh-CN'; utterance.rate=0.84; utterance.pitch=1.08;
+            const voice=choosePCVoice(); if(voice){ utterance.voice=voice; utterance.lang=voice.lang||'zh-CN'; }
             window.speechSynthesis.speak(utterance);
         }
-
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.addEventListener('voiceschanged', function () {
-                availableChineseVoices = getChineseVoices();
-            });
-            window.speechSynthesis.getVoices();
+        if('speechSynthesis' in window){ window.speechSynthesis.addEventListener('voiceschanged',function(){ availableChineseVoices=getChineseVoices(); }); window.speechSynthesis.getVoices(); }
+        function playErrorSound(){
+            try{ const AudioContext=window.AudioContext||window.webkitAudioContext; const ctx=new AudioContext(); const osc=ctx.createOscillator(); const gain=ctx.createGain();
+                osc.type='triangle'; osc.frequency.setValueAtTime(250,ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(150,ctx.currentTime+0.3);
+                gain.gain.setValueAtTime(0.5,ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3);
+                osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+0.3); }catch(e){}
         }
-
-        function playErrorSound() {
-            try {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                const ctx = new AudioContext();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(250, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.3);
-                gain.gain.setValueAtTime(0.5, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.start(); osc.stop(ctx.currentTime + 0.3);
-            } catch (e) {}
+        function playWordVoice(){ if(currentIndex>=0) speak(getWordHint(charList[currentIndex])); }
+        function forceReleaseRightWriter(){
+            const gridRight=document.getElementById('grid-right'); if(!gridRight) return; const svg=gridRight.querySelector('svg'); if(!svg) return;
+            try{ svg.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,cancelable:true,view:window,button:0,buttons:0})); }catch(e){}
         }
-
-        function playWordVoice() { 
-            if (currentIndex >= 0) {
-                speak(getWordHint(charList[currentIndex])); 
-            }
+        window.addEventListener('mouseup',function(e){ if(!isDrawingRight) return; isDrawingRight=false; const gridRight=document.getElementById('grid-right'); if(!gridRight) return; if(!(e.target instanceof Node)||!gridRight.contains(e.target)) forceReleaseRightWriter(); });
+        function releaseRightDrawing(e){ if(!isDrawingRight) return; const gridRight=document.getElementById('grid-right'); isDrawingRight=false; if(!gridRight) return; if(!e||!e.target||!gridRight.contains(e.target)) forceReleaseRightWriter(); }
+        window.addEventListener('pointerup',releaseRightDrawing,{passive:true});
+        window.addEventListener('pointercancel',releaseRightDrawing,{passive:true});
+        window.addEventListener('touchend',releaseRightDrawing,{passive:true});
+        window.addEventListener('touchcancel',releaseRightDrawing,{passive:true});
+        function showCompletedLeftStrokes(count){ if(!writerLeft||count<=0) return; for(let i=0;i<count;i++){ try{writerLeft.showStroke(i);}catch(e){break;} } }
+        function getTotalStrokes(){ try{ if(writerLeft&&writerLeft._character&&writerLeft._character.strokes) return writerLeft._character.strokes.length; }catch(e){} try{ if(writerRight&&writerRight._character&&writerRight._character.strokes) return writerRight._character.strokes.length; }catch(e){} return 9999; }
+        function playLeftStrokeOnce(strokeNum){
+            clearLeftTimer(); if(!writerLeft||currentWriteStroke!==strokeNum||!document.getElementById('page-write').classList.contains('active')) return;
+            showCompletedLeftStrokes(strokeNum); const token=leftLoopToken; const activeWriter=writerLeft; isLeftAnimating=true;
+            activeWriter.animateStroke(strokeNum,{ onComplete:()=>{
+                if(token!==leftLoopToken||writerLeft!==activeWriter) return; isLeftAnimating=false;
+                if(!document.getElementById('page-write').classList.contains('active')) return;
+                if(currentWriteStroke!==strokeNum){ showCompletedLeftStrokes(currentWriteStroke); if(!rightAllDone) loopLeftStroke(currentWriteStroke); else showCompletedLeftStrokes(currentWriteStroke+1); }
+                else { showCompletedLeftStrokes(strokeNum+1); leftLoopTimer=setTimeout(()=>{ if(token===leftLoopToken&&currentWriteStroke===strokeNum) loopLeftStroke(strokeNum); },800); }
+            }});
         }
-
-        function forceReleaseRightWriter() {
-            const gridRight = document.getElementById('grid-right');
-            if (!gridRight) return;
-            const svg = gridRight.querySelector('svg');
-            if (!svg) return;
-            try {
-                svg.dispatchEvent(new MouseEvent('mouseup', {
-                    bubbles: true,
-                    cancelable: true,
-                    view: window,
-                    button: 0,
-                    buttons: 0
-                }));
-            } catch (e) {}
+        function loopLeftStroke(strokeNum){
+            clearLeftTimer(); if(!writerLeft||currentWriteStroke!==strokeNum) return; const token=leftLoopToken;
+            leftLoopTimer=setTimeout(()=>{ if(token!==leftLoopToken||currentWriteStroke!==strokeNum||!document.getElementById('page-write').classList.contains('active')) return; playLeftStrokeOnce(strokeNum); },300);
         }
-
-        window.addEventListener('mouseup', function(e) {
-            if (!isDrawingRight) return;
-            isDrawingRight = false;
-            const gridRight = document.getElementById('grid-right');
-            if (!gridRight) return;
-            if (!(e.target instanceof Node) || !gridRight.contains(e.target)) {
-                forceReleaseRightWriter();
-            }
-        });
-
-        function releaseRightDrawing(e) {
-            if (!isDrawingRight) return;
-            const gridRight = document.getElementById('grid-right');
-            isDrawingRight = false;
-            if (!gridRight) return;
-            if (!e || !e.target || !gridRight.contains(e.target)) forceReleaseRightWriter();
-        }
-        window.addEventListener('pointerup', releaseRightDrawing, { passive: true });
-        window.addEventListener('pointercancel', releaseRightDrawing, { passive: true });
-        window.addEventListener('touchend', releaseRightDrawing, { passive: true });
-        window.addEventListener('touchcancel', releaseRightDrawing, { passive: true });
-
-        // 让左侧已经完成的笔画保持显示（固定为深色）
-        function showCompletedLeftStrokes(count) {
-            if (!writerLeft) return;
-            if (count <= 0) return;
-            for (let i = 0; i < count; i++) {
-                try { writerLeft.showStroke(i); } catch (e) { break; }
-            }
-        }
-
-        function getTotalStrokes(fallbackStrokeData) {
-            try {
-                if (writerLeft && writerLeft._character && writerLeft._character.strokes) {
-                    return writerLeft._character.strokes.length;
-                }
-            } catch (e) {}
-            try {
-                if (writerRight && writerRight._character && writerRight._character.strokes) {
-                    return writerRight._character.strokes.length;
-                }
-            } catch (e) {}
-            try {
-                if (fallbackStrokeData && fallbackStrokeData.strokes && typeof fallbackStrokeData.strokes.length === 'number') {
-                    return fallbackStrokeData.strokes.length;
-                }
-            } catch (e) {}
-            return 9999;
-        }
-
-        // 左侧参考区：完整保留浅灰轮廓，逐笔循环演示；动画进行中不打断，等播完再同步进度
-        function playLeftStrokeOnce(strokeNum) {
-            clearLeftTimer();
-            if (!writerLeft) return;
-            if (currentWriteStroke !== strokeNum) return;
-            if (!document.getElementById('page-write').classList.contains('active')) return;
-
-            showCompletedLeftStrokes(strokeNum);
-
-            const token = leftLoopToken;
-            const activeWriter = writerLeft;
-            isLeftAnimating = true;
-
-            activeWriter.animateStroke(strokeNum, {
-                onComplete: () => {
-                    if (token !== leftLoopToken) return;
-                    if (writerLeft !== activeWriter) return;
-
-                    isLeftAnimating = false;
-
-                    if (!document.getElementById('page-write').classList.contains('active')) return;
-
-                    if (currentWriteStroke !== strokeNum) {
-                        // 右侧在左侧动画期间完成了这一笔（甚至更多笔）
-                        showCompletedLeftStrokes(currentWriteStroke);
-                        if (!rightAllDone) {
-                            loopLeftStroke(currentWriteStroke);
-                        } else {
-                            showCompletedLeftStrokes(currentWriteStroke + 1);
-                        }
-                    } else {
-                        // 用户还没完成当前笔：动画播完后固定当前笔，稍后重播
-                        showCompletedLeftStrokes(strokeNum + 1);
-                        leftLoopTimer = setTimeout(() => {
-                            if (token === leftLoopToken && currentWriteStroke === strokeNum) {
-                                loopLeftStroke(strokeNum);
-                            }
-                        }, 800);
-                    }
-                }
-            });
-        }
-
-        function loopLeftStroke(strokeNum) {
-            clearLeftTimer();
-            if (!writerLeft) return;
-            if (currentWriteStroke !== strokeNum) return;
-
-            const token = leftLoopToken;
-            leftLoopTimer = setTimeout(() => {
-                if (token !== leftLoopToken) return;
-                if (currentWriteStroke !== strokeNum) return;
-                if (!document.getElementById('page-write').classList.contains('active')) return;
-
-                playLeftStrokeOnce(strokeNum);
-            }, 300);
-        }
-
-        // 第二步：书写笔画
-        function openWritePage() {
-            cleanupWriters();
-            switchPage('page-write', '书写笔画');
-
-            const char = charList[currentIndex];
-            currentWriteStroke = 0;
-            writeMissCount = 0;
-            rightAllDone = false;
-            isLeftAnimating = false;
-
-            const writeStatus = document.getElementById('writeStatus');
-            writeStatus.innerText = '';
-            document.getElementById('writeNextBtn').classList.remove('pulse-highlight');
-
-            const gridRight = document.getElementById('grid-right');
-
-            writerLeft = HanziWriter.create('grid-left', char, {
-                width: 300,
-                height: 300,
-                padding: 10,
-                showOutline: true,
-                outlineColor: '#dcdcdc',
-                showCharacter: false,
-                strokeColor: '#333333',
-                drawingColor: '#333333',
-                strokeAnimationSpeed: 0.8,
-                delayBetweenStrokes: 1200,
-                delayBetweenLoops: 1500
-            });
-
-            leftTotalStrokes = getTotalStrokes(null);
-
-            writerRight = HanziWriter.create('grid-right', char, {
-                width: 300,
-                height: 300,
-                padding: 10,
-                showOutline: true,
-                outlineColor: '#dcdcdc',
-                showCharacter: false,
-                strokeColor: '#007aff',
-                drawingColor: '#007aff',
-                highlightColor: '#007aff',
-                leniency: 2.0,
-                acceptBackwardsStrokes: true,
-                showHintAfterMisses: 2,
-                highlightOnComplete: true
-            });
-
+        function openWritePage(){
+            cleanupWriters(); switchPage('page-write','书写笔画');
+            const char=charList[currentIndex]; currentWriteStroke=0; writeMissCount=0; rightAllDone=false; isLeftAnimating=false;
+            const writeStatus=document.getElementById('writeStatus'); writeStatus.innerText=''; document.getElementById('writeNextBtn').classList.remove('pulse-highlight');
+            const gridRight=document.getElementById('grid-right');
+            writerLeft=HanziWriter.create('grid-left',char,{width:300,height:300,padding:10,showOutline:true,outlineColor:'#dcdcdc',showCharacter:false,strokeColor:'#333333',drawingColor:'#333333',strokeAnimationSpeed:0.8,delayBetweenStrokes:1200,delayBetweenLoops:1500});
+            leftTotalStrokes=getTotalStrokes();
+            writerRight=HanziWriter.create('grid-right',char,{width:300,height:300,padding:10,showOutline:true,outlineColor:'#dcdcdc',showCharacter:false,strokeColor:'#007aff',drawingColor:'#007aff',highlightColor:'#007aff',leniency:2.0,acceptBackwardsStrokes:true,showHintAfterMisses:2,highlightOnComplete:true});
             loopLeftStroke(0);
-
-            writeQuizOptions = {
-                onMistake: function() {
-                    writeMissCount++;
-                    writeStatus.style.color = '#dc3545';
-                    writeStatus.innerText = '笔顺不对，看看左边继续写~';
-                },
-                onCorrectStroke: function(strokeData) {
-                    try {
-                        const completedStroke = strokeData.strokeNum;
-                        const nextStroke = completedStroke + 1;
-                        currentWriteStroke = nextStroke;
-
-                        if (strokeData.strokesRemaining === 0) {
-                            rightAllDone = true;
-                        }
-
-                        clearLeftTimer(false);
-
-                        writeStatus.style.color = '#28a745';
-                        writeStatus.innerText = '';
-
-                        if (!isLeftAnimating) {
-                            showCompletedLeftStrokes(currentWriteStroke);
-                            if (!rightAllDone) {
-                                loopLeftStroke(currentWriteStroke);
-                            }
-                        }
-                    } catch (e) {}
-                },
-                onComplete: function() {
-                    writeCompleted = true;
-                    rightAllDone = true;
-                    clearLeftTimer(false);
-
-                    if (!isLeftAnimating) {
-                        showCompletedLeftStrokes(currentWriteStroke);
-                    }
-
-                    writeStatus.style.color = '#28a745';
-                    writeStatus.innerText = '书写正确！请点击下一步进入记忆书写';
-                    document.getElementById('writeNextBtn').classList.add('pulse-highlight');
-                }
+            writeQuizOptions={
+                onMistake:function(){ writeMissCount++; writeStatus.style.color='#dc3545'; writeStatus.innerText='笔顺不对，看看左边继续写~'; },
+                onCorrectStroke:function(strokeData){ try{ currentWriteStroke=strokeData.strokeNum+1; if(strokeData.strokesRemaining===0) rightAllDone=true; clearLeftTimer(false); writeStatus.style.color='#28a745'; writeStatus.innerText=''; if(!isLeftAnimating){ showCompletedLeftStrokes(currentWriteStroke); if(!rightAllDone) loopLeftStroke(currentWriteStroke); } }catch(e){} },
+                onComplete:function(){ writeCompleted=true; rightAllDone=true; clearLeftTimer(false); if(!isLeftAnimating) showCompletedLeftStrokes(currentWriteStroke); writeStatus.style.color='#28a745'; writeStatus.innerText='书写正确！请点击下一步进入记忆书写'; document.getElementById('writeNextBtn').classList.add('pulse-highlight'); }
             };
-
             writerRight.quiz(writeQuizOptions);
-
-            const beginRightDrawing = function() { isDrawingRight = true; };
-            gridRight.addEventListener('mousedown', beginRightDrawing);
-            gridRight.addEventListener('pointerdown', beginRightDrawing, { passive: true });
-            gridRight.addEventListener('touchstart', beginRightDrawing, { passive: true });
-
-            gridRight.addEventListener('mousemove', function(e) {
-                if (isDrawingRight && e.buttons === 0) {
-                    isDrawingRight = false;
-                    forceReleaseRightWriter();
-                }
-            });
+            const beginRightDrawing=function(){ isDrawingRight=true; };
+            gridRight.addEventListener('mousedown',beginRightDrawing); gridRight.addEventListener('pointerdown',beginRightDrawing,{passive:true}); gridRight.addEventListener('touchstart',beginRightDrawing,{passive:true});
+            gridRight.addEventListener('mousemove',function(e){ if(isDrawingRight&&e.buttons===0){ isDrawingRight=false; forceReleaseRightWriter(); } });
         }
-
-        function retryWrite() {
-            openWritePage();
-        }
-
-        function openMemoryPage() {
-            if (!writeCompleted) {
-                const status = document.getElementById('writeStatus');
-                if (status) { status.style.color = '#dc3545'; status.innerText = '请先完成书写笔画，再进入下一步。'; }
-                return;
-            }
-            cleanupWriters();
-            switchPage('page-memory', '记忆书写');
-
-            const char = charList[currentIndex];
-            memoryMissCount = 0;
-
-            const memoryStatus = document.getElementById('memoryStatus');
-            memoryStatus.innerText = '';
-            document.getElementById('memoryNextBtn').classList.remove('pulse-highlight');
-            document.getElementById('memory-word').innerText = getWordHint(char);
-
-            const gridMemory = document.getElementById('grid-memory');
-
-            writerMemory = HanziWriter.create('grid-memory', char, {
-                width: 300,
-                height: 300,
-                padding: 10,
-                showOutline: true,
-                outlineColor: '#dcdcdc',
-                showCharacter: false,
-                strokeColor: '#007aff',
-                drawingColor: '#007aff',
-                highlightColor: '#ff9500',
-                leniency: 2.0,
-                acceptBackwardsStrokes: true,
-                showHintAfterMisses: 2
-            });
-
-            memoryQuizOptions = {
-                onMistake: function() {
-                    memoryMissCount++;
-                    memoryStatus.style.color = '#dc3545';
-                    memoryStatus.innerText = '再想想，按标准笔顺写哦~';
-                },
-                onCorrectStroke: function() {
-                    memoryStatus.style.color = '#28a745';
-                    memoryStatus.innerText = '笔顺正确，继续！';
-                },
-                onComplete: function() {
-                    memoryCompleted = true;
-                    memoryStatus.style.color = '#28a745';
-                    memoryStatus.innerText = '记忆书写正确！请点击下一步';
-                    document.getElementById('memoryNextBtn').classList.add('pulse-highlight');
-                }
+        function retryWrite(){ openWritePage(); }
+        function openMemoryPage(){
+            if(!writeCompleted){ const status=document.getElementById('writeStatus'); if(status){ status.style.color='#dc3545'; status.innerText='请先完成书写笔画，再进入下一步。'; } return; }
+            cleanupWriters(); switchPage('page-memory','记忆书写');
+            const char=charList[currentIndex]; memoryMissCount=0;
+            const memoryStatus=document.getElementById('memoryStatus'); memoryStatus.innerText=''; document.getElementById('memoryNextBtn').classList.remove('pulse-highlight');
+            document.getElementById('memory-word').innerText=getWordHint(char);
+            writerMemory=HanziWriter.create('grid-memory',char,{width:300,height:300,padding:10,showOutline:true,outlineColor:'#dcdcdc',showCharacter:false,strokeColor:'#007aff',drawingColor:'#007aff',highlightColor:'#ff9500',leniency:2.0,acceptBackwardsStrokes:true,showHintAfterMisses:2});
+            memoryQuizOptions={
+                onMistake:function(){ memoryMissCount++; memoryStatus.style.color='#dc3545'; memoryStatus.innerText='再想想，按标准笔顺写哦~'; },
+                onCorrectStroke:function(){ memoryStatus.style.color='#28a745'; memoryStatus.innerText='笔顺正确，继续！'; },
+                onComplete:function(){ memoryCompleted=true; memoryStatus.style.color='#28a745'; memoryStatus.innerText='记忆书写正确！请点击下一步'; document.getElementById('memoryNextBtn').classList.add('pulse-highlight'); }
             };
-
             writerMemory.quiz(memoryQuizOptions);
         }
-
-        function retryMemory() {
-            if (writerMemory && memoryQuizOptions) {
-                memoryMissCount = 0;
-                const memoryStatus = document.getElementById('memoryStatus');
-                memoryStatus.innerText = '';
-                document.getElementById('memoryNextBtn').classList.remove('pulse-highlight');
-                try { writerMemory.cancelQuiz(); } catch (e) {}
-                writerMemory.quiz(memoryQuizOptions);
-            } else {
-                openMemoryPage();
-            }
+        function retryMemory(){
+            if(writerMemory&&memoryQuizOptions){ memoryMissCount=0; document.getElementById('memoryStatus').innerText=''; document.getElementById('memoryNextBtn').classList.remove('pulse-highlight'); try{writerMemory.cancelQuiz();}catch(e){} writerMemory.quiz(memoryQuizOptions); }
+            else openMemoryPage();
+        }
+        function openQuizPage(){
+            if(!memoryCompleted){ const status=document.getElementById('memoryStatus'); if(status){ status.style.color='#dc3545'; status.innerText='请先完成记忆书写，再进入下一步。'; } return; }
+            cleanupWriters(); switchPage('page-quiz','听音辨字'); playWordVoice(); quizAnswered=false;
+            document.getElementById('quizStatus').innerText=''; document.getElementById('quiz-next-actions').style.display='none';
+            const correctChar=charList[currentIndex]; const options=[correctChar];
+            while(options.length<4){ const r=charList[Math.floor(Math.random()*charList.length)]; if(!options.includes(r)) options.push(r); }
+            options.sort(()=>Math.random()-0.5);
+            const container=document.getElementById('quizOptions'); container.innerHTML='';
+            options.forEach(opt=>{ const btn=document.createElement('button'); btn.className='quiz-btn'; btn.innerText=opt; btn.onclick=()=>{ speak(opt); checkAnswer(opt,correctChar,btn); }; container.appendChild(btn); });
+        }
+        function checkAnswer(selected,correct,btnElement){
+            if(quizAnswered) return; const statusTxt=document.getElementById('quizStatus');
+            if(selected===correct){ quizAnswered=true; btnElement.classList.add('correct'); statusTxt.style.color='#28a745'; statusTxt.innerText=`正确！拼音是 ${getPinyinWithTone(correct)}`; document.getElementById('quiz-next-actions').style.display='flex'; completeCurrentChar(); }
+            else { btnElement.classList.add('wrong'); statusTxt.style.color='#dc3545'; statusTxt.innerText='再听听看~'; playErrorSound(); setTimeout(()=>btnElement.classList.remove('wrong'),500); }
         }
 
-        function openQuizPage() {
-            if (!memoryCompleted) {
-                const status = document.getElementById('memoryStatus');
-                if (status) { status.style.color = '#dc3545'; status.innerText = '请先完成记忆书写，再进入下一步。'; }
-                return;
-            }
-            cleanupWriters();
-            switchPage('page-quiz', '听音辨字');
-            playWordVoice();
-            quizAnswered = false;
-            document.getElementById('quizStatus').innerText = '';
-            document.getElementById('quiz-next-actions').style.display = 'none';
-
-            const correctChar = charList[currentIndex];
-            const options = [correctChar];
-            
-            while (options.length < 4) {
-                const randomChar = charList[Math.floor(Math.random() * charList.length)];
-                if (!options.includes(randomChar)) options.push(randomChar);
-            }
-
-            options.sort(() => Math.random() - 0.5);
-
-            const container = document.getElementById('quizOptions');
-            container.innerHTML = '';
-
-            options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.className = 'quiz-btn';
-                btn.innerText = opt;
-                btn.onclick = () => {
-                    speak(opt); 
-                    checkAnswer(opt, correctChar, btn);
-                };
-                container.appendChild(btn);
-            });
+        const REWARD_TOTAL_KEY='hanziRewardTotalStars', AUTO_TEST_DONE_KEY='hanziAutoTestDoneDate', WRONG_BANK_KEY='hanziWrongBank';
+        function getTotalStars(){ const n=parseInt(localStorage.getItem(REWARD_TOTAL_KEY)||'0',10); return (isNaN(n)||n<0)?0:n; }
+        function addStars(n){ if(!n||n<=0) return; localStorage.setItem(REWARD_TOTAL_KEY,String(getTotalStars()+n)); updateRewardBar(); }
+        function buildRewardText(total){
+            if(total<=0) return '⭐';
+            const trophy=Math.floor(total/256), crown=Math.floor((total%256)/64), sun=Math.floor((total%64)/16), moon=Math.floor((total%16)/4), star=total%4;
+            return '🏆'.repeat(trophy)+'👑'.repeat(crown)+'☀️'.repeat(sun)+'🌙'.repeat(moon)+'⭐'.repeat(star) || '⭐';
         }
-
-        function checkAnswer(selected, correct, btnElement) {
-            if (quizAnswered) return;
-            const statusTxt = document.getElementById('quizStatus');
-
-            if (selected === correct) {
-                quizAnswered = true;
-                btnElement.classList.add('correct');
-                statusTxt.style.color = '#28a745';
-                statusTxt.innerText = `正确！拼音是 ${getPinyinWithTone(correct)}`;
-                document.getElementById('quiz-next-actions').style.display = 'flex';
-                completeCurrentChar();
-            } else {
-                btnElement.classList.add('wrong');
-                statusTxt.style.color = '#dc3545';
-                statusTxt.innerText = "再听听看~";
-                playErrorSound(); 
-                setTimeout(() => btnElement.classList.remove('wrong'), 500);
-            }
+        function updateRewardBar(){ const el=document.getElementById('rewardBar'); if(el) el.innerText=buildRewardText(getTotalStars()); }
+        function getWrongBank(){ try{ const b=JSON.parse(localStorage.getItem(WRONG_BANK_KEY)||'[]'); return Array.isArray(b)?b:[]; }catch(e){ return []; } }
+        function addWrongChar(char,source){
+            if(!char) return; const bank=getWrongBank(); const found=bank.find(x=>x&&x.char===char);
+            if(found){ found.count=(found.count||1)+1; found.last=getTodayStr(); found.source=source||found.source; }
+            else bank.push({char,count:1,last:getTodayStr(),source:source||'test'});
+            try{ localStorage.setItem(WRONG_BANK_KEY,JSON.stringify(bank)); }catch(e){}
         }
-
-        window.onload = function () {
-            initHome();
-            availableChineseVoices = getChineseVoices();
-        };
+        function isAutoTestDoneToday(){ return localStorage.getItem(AUTO_TEST_DONE_KEY)===getTodayStr(); }
+        function markAutoTestDoneToday(){ localStorage.setItem(AUTO_TEST_DONE_KEY,getTodayStr()); }
+        function pickTestQuestions(){
+            const pool=[...new Set(getLearnedChars())].filter(c=>charList.includes(c)); if(!pool.length) return [];
+            const shuffled=pool.slice(); for(let i=shuffled.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; }
+            return shuffled.slice(0,Math.min(10,shuffled.length));
+        }
+        let testState=null, pendingClaim=false;
+        function setTestHeaderMode(inTest){
+            const readBtn=document.getElementById('readModeBtn'), testBtn=document.getElementById('manualTestBtn'), retBtn=document.getElementById('testReturnBtn');
+            if(inTest){ if(readBtn) readBtn.style.display='none'; if(testBtn) testBtn.style.display='none'; if(retBtn) retBtn.style.display='block'; }
+            else { const onHome=document.getElementById('page-home').classList.contains('active'); if(readBtn) readBtn.style.display=onHome?'block':'none'; if(testBtn) testBtn.style.display=onHome?'block':'none'; if(retBtn) retBtn.style.display='none'; }
+        }
+        function openTestOverlay(){ document.getElementById('testOverlay').classList.add('open'); setTestHeaderMode(true); }
+        function closeTestOverlay(){ document.getElementById('testOverlay').classList.remove('open'); document.getElementById('claimModal').classList.remove('open'); pendingClaim=false; testState=null; setTestHeaderMode(false); }
+        function startTest(mode){
+            const questions=pickTestQuestions(); if(!questions.length){ alert('还没有学习记录，先学习几个汉字再来测试吧~'); return; }
+            testState={mode,date:getTodayStr(),questions,index:0,correct:0,wrong:[],answered:false}; pendingClaim=false; openTestOverlay(); renderTestQuestion();
+        }
+        function startManualTest(){ startTest('manual'); }
+        function maybeStartAutoTest(){ const data=getTodayStudyData(); if(data.chars.length<10||isAutoTestDoneToday()) return; markAutoTestDoneToday(); startTest('auto'); }
+        function renderTestQuestion(){
+            if(!testState) return; const st=testState; if(st.index>=st.questions.length){ finishTest(); return; }
+            const correct=st.questions[st.index]; const options=[correct]; let guard=0;
+            while(options.length<4&&guard<200){ guard++; const r=charList[Math.floor(Math.random()*charList.length)]; if(!options.includes(r)) options.push(r); }
+            options.sort(()=>Math.random()-0.5);
+            document.getElementById('testProgress').innerText=`${st.index+1} / ${st.questions.length}`;
+            document.getElementById('testQuestionArea').style.display='block'; document.getElementById('testResult').style.display='none'; document.getElementById('testActions').style.display='none';
+            const statusEl=document.getElementById('testStatus'); statusEl.innerText=''; statusEl.style.color='#333';
+            const container=document.getElementById('testOptions'); container.innerHTML=''; st.answered=false;
+            options.forEach(opt=>{ const btn=document.createElement('button'); btn.className='test-option'; btn.innerText=opt; btn.onclick=()=>answerTest(opt,correct,btn); container.appendChild(btn); });
+            speak(getWordHint(correct));
+        }
+        function answerTest(selected,correct,btn){
+            if(!testState||testState.answered) return; testState.answered=true; const statusEl=document.getElementById('testStatus');
+            if(selected===correct){ testState.correct++; btn.classList.add('correct'); statusEl.style.color='#28a745'; statusEl.innerText='正确！'; speak(selected); }
+            else { btn.classList.add('wrong'); statusEl.style.color='#dc3545'; statusEl.innerText='答错了，正确答案是 '+correct; playErrorSound(); addWrongChar(correct,testState.mode); if(!testState.wrong.includes(correct)) testState.wrong.push(correct); }
+            document.querySelectorAll('#testOptions .test-option').forEach(b=>{ if(b.innerText===correct&&!b.classList.contains('correct')) b.classList.add('correct'); });
+            setTimeout(()=>{ if(!testState) return; testState.index++; testState.answered=false; if(testState.index>=testState.questions.length) finishTest(); else renderTestQuestion(); },900);
+        }
+        function finishTest(){
+            const st=testState; if(!st) return; const total=st.questions.length, correctCount=st.correct, allCorrect=(total>0&&correctCount===total);
+            document.getElementById('testQuestionArea').style.display='none'; const resultEl=document.getElementById('testResult'); resultEl.style.display='block';
+            if(allCorrect){ resultEl.innerHTML=`全部答对！（${correctCount}/${total}）`; pendingClaim=true; document.getElementById('claimModal').classList.add('open'); }
+            else { let wrongHtml=st.wrong&&st.wrong.length?('<br>错题：'+st.wrong.join('、')):''; resultEl.innerHTML=`答对 ${correctCount} / ${total}，本轮没有奖励`+wrongHtml; pendingClaim=false; document.getElementById('testActions').style.display='flex'; }
+            document.getElementById('testProgress').innerText=`${total} / ${total}`;
+        }
+        function claimReward(){
+            if(pendingClaim){ addStars(1); pendingClaim=false; }
+            document.getElementById('claimModal').classList.remove('open');
+            closeTestOverlay(); initHome(); switchPage('page-home','汉字小精灵');
+        }
+        function playTestVoice(){ if(!testState) return; const q=testState.questions[testState.index]; if(q) speak(getWordHint(q)); }
+        window.onload=function(){ initHome(); availableChineseVoices=getChineseVoices(); updateRewardBar(); };
     </script>
 </body>
 </html>
